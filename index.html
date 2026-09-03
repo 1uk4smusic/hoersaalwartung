@@ -326,6 +326,9 @@ input, select { font-family: inherit; }
 }
 .lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
 
+/* hidden-Attribut muss das feste display der Overlays schlagen */
+.lightbox[hidden], .sync-badge[hidden] { display: none; }
+
 /* Floating footer */
 .check-footer {
   position: fixed; bottom: 0; left: 0; right: 0;

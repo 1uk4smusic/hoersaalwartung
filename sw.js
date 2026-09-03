@@ -4,7 +4,7 @@
  * All paths below are derived from the SW location — no hard-coded prefix.
  */
 
-const CACHE = 'hoersaal-v9';
+const CACHE = 'hoersaal-v10';
 const BASE = new URL('./', self.location).pathname; // e.g. "/wartung/"
 const API_PREFIX = BASE + 'api/';
 const SHELL = [
