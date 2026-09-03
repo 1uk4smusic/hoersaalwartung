@@ -25,7 +25,10 @@ DirectoryIndex index.html
 </IfModule>
 
 # ── interne Dateien niemals ausliefern ────────────────────────────────
-RedirectMatch 404 (?i)/(data|lib)(/|$)
+# (erlaubt, das Repo direkt nach /var/www/wartung zu klonen)
+RedirectMatch 404 (?i)/(data|lib|apache)(/|$)
+RedirectMatch 404 (?i)/\.git(/|$)
+RedirectMatch 404 (?i)/(README\.md|\.gitignore|\.gitattributes|config\.default\.json)$
 RedirectMatch 404 (?i)\.(db|db-wal|db-shm|sqlite|sqlite3)$
 
 <IfModule mod_headers.c>

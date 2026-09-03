@@ -29,11 +29,15 @@ Alias /wartung /var/www/wartung
     </IfModule>
 </Directory>
 
-# interne Verzeichnisse / DB-Dateien sperren
-<DirectoryMatch "^/var/www/wartung/(data|lib)">
+# interne Verzeichnisse / DB-Dateien / VCS sperren
+# (so kann das Repo direkt nach /var/www/wartung geklont werden)
+<DirectoryMatch "^/var/www/wartung/(data|lib|apache|\.git)">
     Require all denied
 </DirectoryMatch>
 <FilesMatch "\.(db|db-wal|db-shm|sqlite|sqlite3)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(README\.md|\.git.*|config\.default\.json)$">
     Require all denied
 </FilesMatch>
 
