@@ -179,6 +179,13 @@ input, select { font-family: inherit; }
   min-height: 1em;
 }
 .start-status.err { color: var(--rot); }
+.start-lastcheck {
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
+  font-size: 11px; color: var(--blaugrau);
+  margin-top: 2px;
+}
+.start-lastcheck.warn { color: var(--orange); }
+.start-lastcheck[hidden] { display: none; }
 .start-switch {
   text-align: center; font-size: 13px; font-weight: 600;
   color: var(--blaugrau); text-decoration: none;
@@ -534,6 +541,7 @@ input, select { font-family: inherit; }
           <option value="">– Raum auswählen –</option>
         </select>
       </div>
+      <div class="start-lastcheck" id="start-lastcheck" hidden></div>
     </div>
     <div class="field">
       <label class="field-label" for="person-input">Dein Name</label>
@@ -636,7 +644,7 @@ let CONFIG   = null;
   setInterval(updateSyncBadge, 8000);
   updateSyncBadge();
 
-  document.getElementById('raum-select').addEventListener('change', validateForm);
+  document.getElementById('raum-select').addEventListener('change', () => { validateForm(); updateLastCheck(); });
   document.getElementById('person-input').addEventListener('input', validateForm);
   document.getElementById('start-btn').addEventListener('click', startWartung);
   document.getElementById('back-btn').addEventListener('click', stepBack);
@@ -648,8 +656,76 @@ let CONFIG   = null;
   window.addEventListener('wartung-sync', refreshDoneSyncState);
   document.getElementById('lightbox').addEventListener('click', closeLightbox);
 
+  // Letzten Namen vorbelegen
+  try {
+    const lp = localStorage.getItem('hw:lastPerson');
+    if (lp) document.getElementById('person-input').value = lp;
+  } catch (e) {}
+
+  // Bildschirm wach halten, solange die Checkliste sichtbar ist
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && document.getElementById('screen-check').classList.contains('active')) acquireWakeLock();
+  });
+
+  // Warnung bei versehentlichem Verlassen einer laufenden Wartung
+  window.addEventListener('beforeunload', (e) => {
+    const inProgress = wartung && !wartung.abgeschlossen &&
+      allItems.some(i => i.status !== null) &&
+      !document.getElementById('screen-done').classList.contains('active');
+    if (inProgress) { e.preventDefault(); e.returnValue = ''; }
+  });
+
   await initConfig();
 })();
+
+/* ─── Wake Lock (Bildschirm an während der Checkliste) ─── */
+let _wakeLock = null;
+async function acquireWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !_wakeLock) {
+      _wakeLock = await navigator.wakeLock.request('screen');
+      _wakeLock.addEventListener('release', () => { _wakeLock = null; });
+    }
+  } catch (e) { /* z.B. bei niedrigem Akku – kein Problem */ }
+}
+function releaseWakeLock() {
+  if (_wakeLock) { _wakeLock.release().catch(() => {}); _wakeLock = null; }
+}
+
+/* ─── "Zuletzt geprüft" für den gewählten Raum ─── */
+function relTime(iso) {
+  const then = new Date(iso), now = new Date();
+  const days = Math.floor((now - then) / 86400000);
+  if (days <= 0) return 'heute';
+  if (days === 1) return 'gestern';
+  if (days < 31) return 'vor ' + days + ' Tagen';
+  const months = Math.floor(days / 30);
+  if (months < 12) return 'vor ' + months + (months === 1 ? ' Monat' : ' Monaten');
+  const years = Math.floor(days / 365);
+  return 'vor ' + years + (years === 1 ? ' Jahr' : ' Jahren');
+}
+function updateLastCheck() {
+  const el = document.getElementById('start-lastcheck');
+  const raum = document.getElementById('raum-select').value;
+  if (!el) return;
+  if (!raum) { el.hidden = true; return; }
+  getAllWartungen().then(list => {
+    const last = list
+      .filter(w => w.abgeschlossen && !w.deleted && w.raum === raum)
+      .sort((a, b) => new Date(b.datum) - new Date(a.datum))[0];
+    if (!last) {
+      el.className = 'start-lastcheck warn';
+      el.textContent = 'Noch nie geprüft';
+    } else {
+      const d = new Date(last.datum);
+      const ds = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const days = Math.floor((Date.now() - d) / 86400000);
+      el.className = 'start-lastcheck' + (days > 120 ? ' warn' : '');
+      el.textContent = 'Zuletzt: ' + ds + ' · ' + relTime(last.datum);
+    }
+    el.hidden = false;
+  });
+}
 
 async function initConfig() {
   const sel    = document.getElementById('raum-select');
@@ -684,6 +760,7 @@ function show(id) {
   document.getElementById('screen-' + id).classList.add('active');
   window.scrollTo(0, 0);
   updateSyncBadge();
+  if (id === 'check') acquireWakeLock(); else releaseWakeLock();
 }
 
 function toast(msg) {
@@ -741,6 +818,7 @@ function validateForm() {
 function startWartung() {
   const raum   = document.getElementById('raum-select').value;
   const person = document.getElementById('person-input').value.trim();
+  try { localStorage.setItem('hw:lastPerson', person); } catch (e) {}
   wartung  = createWartung(raum, person, CONFIG.checkliste);
   allItems = wartung.sections.flatMap(s => s.items);
 
@@ -851,6 +929,7 @@ function buildCard(item, num, fpId) {
 function mark(item, status, fehlerText) {
   item.status = status;
   item.fehler = fehlerText || '';
+  if (navigator.vibrate) navigator.vibrate(status === 'fehler' ? [12, 40, 12] : 10);
   renderList();
 }
 
@@ -1108,10 +1187,16 @@ function updateSyncBadge() {
 function resetToStart() {
   wartung = null; allItems = [];
   document.getElementById('raum-select').value = '';
-  document.getElementById('person-input').value = '';
+  // Name bewusst NICHT löschen – meist prüft dieselbe Person mehrere Räume
+  try {
+    const lp = localStorage.getItem('hw:lastPerson');
+    if (lp) document.getElementById('person-input').value = lp;
+  } catch (e) {}
+  document.getElementById('start-lastcheck').hidden = true;
   document.getElementById('start-btn').disabled = true;
   document.getElementById('done-sync').textContent = 'Wird synchronisiert …';
   show('start');
+  validateForm();
 }
 </script>
 </body>
