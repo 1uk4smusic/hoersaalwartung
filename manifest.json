@@ -1,6 +1,6 @@
 {
   "name": "Hörsaalwartung RPTU",
-  "short_name": "Wartung",
+  "short_name": "RPTU Wartung",
   "description": "Hörsaalwartung Checkliste – RPTU",
   "id": "./",
   "start_url": "./index.html",
