@@ -1,7 +1,7 @@
 {
   "name": "Hörsaalwartung",
   "short_name": "Wartung",
-  "description": "Hörsaalwartung Checkliste – TU Kaiserslautern",
+  "description": "Hörsaalwartung Checkliste – RPTU",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

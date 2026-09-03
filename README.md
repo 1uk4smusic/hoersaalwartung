@@ -1,6 +1,6 @@
 # Hörsaalwartung
 
-Offline-fähige PWA für die Wartung der Hörsäle (TU Kaiserslautern). HiWis arbeiten
+Offline-fähige PWA für die Wartung der Hörsäle (RPTU). HiWis arbeiten
 vor Ort eine Checkliste ab; Einträge werden lokal gespeichert und synchronisieren
 sich automatisch mit dem Server, sobald das Gerät wieder online ist.
 
