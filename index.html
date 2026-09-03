@@ -292,9 +292,11 @@ input, select { font-family: inherit; }
 .err-note { padding: 0 14px 12px 48px; font-size: 12px; color: var(--rot); font-style: italic; line-height: 1.4; }
 
 /* Fehler-Foto */
+.photo-btn-row { display: flex; gap: 8px; }
 .photo-add-btn {
+  flex: 1;
   background: #fff4f6; border: 1.5px dashed var(--rot);
-  border-radius: 12px; padding: 11px; width: 100%;
+  border-radius: 12px; padding: 11px;
   font-family: inherit; font-size: 13px; font-weight: 600; color: var(--rot);
 }
 .photo-add-btn:disabled { opacity: 0.6; }
@@ -868,16 +870,35 @@ function openFehler(item, card) {
   // ── Foto (Lean: max. 1) ──
   let pending = Array.isArray(item.photos) ? item.photos.slice() : [];
 
-  const fileInput = document.createElement('input');
-  fileInput.type = 'file';
-  fileInput.accept = 'image/*';
-  fileInput.hidden = true;
+  // Zwei getrennte Inputs: capture="environment" öffnet direkt die Kamera,
+  // der andere die Galerie. Ein einzelner Input bietet auf neueren Androids
+  // keine "Kamera oder Galerie"-Auswahl mehr.
+  const fileCam = document.createElement('input');
+  fileCam.type = 'file'; fileCam.accept = 'image/*';
+  fileCam.setAttribute('capture', 'environment');
+  fileCam.hidden = true;
 
-  const addBtn = document.createElement('button');
-  addBtn.type = 'button';
-  addBtn.className = 'photo-add-btn';
-  addBtn.textContent = '📷 Foto hinzufügen';
-  addBtn.addEventListener('click', () => fileInput.click());
+  const fileLib = document.createElement('input');
+  fileLib.type = 'file'; fileLib.accept = 'image/*';
+  fileLib.hidden = true;
+
+  const btnRow = document.createElement('div');
+  btnRow.className = 'photo-btn-row';
+
+  const camBtn = document.createElement('button');
+  camBtn.type = 'button';
+  camBtn.className = 'photo-add-btn';
+  camBtn.textContent = '📷 Aufnehmen';
+  camBtn.addEventListener('click', () => fileCam.click());
+
+  const libBtn = document.createElement('button');
+  libBtn.type = 'button';
+  libBtn.className = 'photo-add-btn';
+  libBtn.textContent = '🖼 Galerie';
+  libBtn.addEventListener('click', () => fileLib.click());
+
+  btnRow.appendChild(camBtn);
+  btnRow.appendChild(libBtn);
 
   const thumbs = document.createElement('div');
   thumbs.className = 'photo-thumbs';
@@ -899,23 +920,28 @@ function openFehler(item, card) {
       box.appendChild(x);
       thumbs.appendChild(box);
     });
-    addBtn.style.display = pending.length >= 1 ? 'none' : '';
+    btnRow.style.display = pending.length >= 1 ? 'none' : 'flex';
   }
 
-  fileInput.addEventListener('change', () => {
-    const f = fileInput.files && fileInput.files[0];
-    fileInput.value = '';
+  function handleFile(inputEl) {
+    const f = inputEl.files && inputEl.files[0];
+    inputEl.value = '';
     if (!f) return;
-    addBtn.disabled = true;
-    addBtn.textContent = '📷 wird verarbeitet …';
+    camBtn.disabled = libBtn.disabled = true;
+    camBtn.textContent = 'wird verarbeitet …';
     resizeImage(f, 1000, 0.6)
       .then(dataUrl => {
         pending = [{ id: photoId(), dataUrl, ts: new Date().toISOString() }];
         renderThumbs();
       })
       .catch(() => toast('Foto konnte nicht geladen werden'))
-      .then(() => { addBtn.disabled = false; addBtn.textContent = '📷 Foto hinzufügen'; });
-  });
+      .then(() => {
+        camBtn.disabled = libBtn.disabled = false;
+        camBtn.textContent = '📷 Aufnehmen';
+      });
+  }
+  fileCam.addEventListener('change', () => handleFile(fileCam));
+  fileLib.addEventListener('change', () => handleFile(fileLib));
 
   const saveBtn = document.createElement('button');
   saveBtn.className = 'fehler-save';
@@ -926,9 +952,10 @@ function openFehler(item, card) {
   });
 
   wrap.appendChild(inp);
-  wrap.appendChild(addBtn);
+  wrap.appendChild(btnRow);
   wrap.appendChild(thumbs);
-  wrap.appendChild(fileInput);
+  wrap.appendChild(fileCam);
+  wrap.appendChild(fileLib);
   wrap.appendChild(saveBtn);
   card.appendChild(wrap);
   renderThumbs();
