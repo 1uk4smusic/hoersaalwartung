@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#042c58">
+<title>Hörsaalwartung – Übersicht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --dunkelblau: #042c58;
+  --hellblau: #6ab2e7;
+  --hellgruen: #26d07c;
+  --orange: #ffa252;
+  --rot: #e31b4c;
+  --pink: #d13896;
+  --blaugrau: #507289;
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --text: #042c58;
+  --muted: #507289;
+  --border: #d0dce8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── NAV ── */
+nav {
+  background: var(--dunkelblau);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-logo {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hellblau);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.nav-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+  flex: 1;
+}
+.nav-sync {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+  white-space: nowrap;
+}
+.nav-link {
+  color: var(--hellblau);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border: 1px solid rgba(106,178,231,0.35);
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+.nav-link:hover { background: rgba(106,178,231,0.1); }
+
+/* ── MAIN ── */
+main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+
+/* ── HERO STATS ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.stat-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 20px 24px;
+  border: 1.5px solid var(--border);
+}
+.stat-card.blue { background: var(--dunkelblau); border-color: var(--dunkelblau); }
+.stat-card.blue .stat-num { color: var(--hellblau); }
+.stat-card.blue .stat-label { color: rgba(255,255,255,0.5); }
+.stat-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--dunkelblau);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-num.green { color: var(--hellgruen); }
+.stat-num.orange { color: var(--orange); }
+.stat-num.red { color: var(--rot); }
+.stat-label { font-size: 13px; color: var(--muted); }
+
+/* ── SECTION ── */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.section-head h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--dunkelblau);
+}
+.section-head .count {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── FILTERS ── */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.filter-btn {
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn.active {
+  background: var(--dunkelblau);
+  border-color: var(--dunkelblau);
+  color: white;
+}
+.filter-search {
+  margin-left: auto;
+  padding: 6px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 100px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  outline: none;
+  color: var(--text);
+  width: 200px;
+}
+.filter-search:focus { border-color: var(--hellblau); }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  font-size: 14px;
+}
+thead { background: var(--dunkelblau); }
+thead th {
+  color: rgba(255,255,255,0.7);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 14px 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+  cursor: pointer;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f7fafd; }
+td { padding: 14px 16px; vertical-align: middle; }
+.td-room {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  color: var(--dunkelblau);
+}
+.td-person { color: var(--text); }
+.td-date { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.td-ok { color: var(--hellgruen); font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+.td-err { color: var(--rot); font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.badge-ok { background: #edfaf4; color: var(--hellgruen); border: 1px solid #b8f0d8; }
+.badge-warn { background: #fff8ee; color: var(--orange); border: 1px solid #fde8c0; }
+.badge-err { background: #fff5f7; color: var(--rot); border: 1px solid #fac8d4; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(4,44,88,0.55);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--card);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 20px; right: 20px;
+  background: var(--bg);
+  border: none;
+  border-radius: 50%;
+  width: 32px; height: 32px;
+  font-size: 18px;
+  cursor: pointer;
+  color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-room {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.modal-meta {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.modal-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.modal-stat {
+  flex: 1;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 12px 16px;
+  text-align: center;
+}
+.modal-stat-num { font-size: 24px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+.modal-stat-num.g { color: var(--hellgruen); }
+.modal-stat-num.r { color: var(--rot); }
+.modal-stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.modal-section-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--blaugrau);
+  margin: 16px 0 8px;
+}
+.modal-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.modal-item.ok { background: #f0fdf7; }
+.modal-item.err { background: #fff5f7; }
+.modal-item-icon { flex-shrink: 0; }
+.modal-item-text { flex: 1; color: var(--text); }
+.modal-item-fehler { font-size: 11px; color: var(--rot); font-style: italic; margin-top: 2px; }
+.modal-item-num { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); flex-shrink: 0; }
+
+/* ── EMPTY ── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+.empty-state a {
+  display: inline-block;
+  margin-top: 16px;
+  background: var(--dunkelblau);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  main { padding: 20px 12px 48px; }
+  nav { padding: 0 16px; }
+  .nav-sync { display: none; }
+  .filter-search { width: 140px; }
+  table { font-size: 13px; }
+  td, th { padding: 10px 12px; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">TU KL</div>
+  <div class="nav-title">Hörsaalwartung – Übersicht</div>
+  <div class="nav-sync" id="nav-sync"></div>
+  <a href="/index.html" class="nav-link">+ Neue Wartung</a>
+</nav>
+
+<main>
+  <div class="stats-row" id="stats-row"></div>
+
+  <div class="section-head">
+    <h2>Wartungsprotokoll</h2>
+    <span class="count" id="table-count"></span>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">Alle</button>
+    <button class="filter-btn" data-filter="ok">Ohne Fehler</button>
+    <button class="filter-btn" data-filter="err">Mit Fehlern</button>
+    <input class="filter-search" type="text" placeholder="Raum / Person suchen…" id="search-input">
+  </div>
+
+  <div class="table-wrap">
+    <table id="main-table">
+      <thead>
+        <tr>
+          <th>Raum</th>
+          <th>Geprüft von</th>
+          <th>Datum</th>
+          <th>Uhrzeit</th>
+          <th>OK</th>
+          <th>Fehler</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+    <div id="empty-state" style="display:none" class="empty-state">
+      <div class="icon">📋</div>
+      <p>Noch keine Wartungen gespeichert.<br>Starte eine Prüfung in der App.</p>
+      <a href="/index.html">Wartung starten</a>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script src="/app-db.js"></script>
+<script>
+let allWartungen = [];
+let currentFilter = 'all';
+let searchQuery = '';
+
+async function init() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  await refresh();
+  syncNow();
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderTable();
+    });
+  });
+  document.getElementById('search-input').addEventListener('input', e => {
+    searchQuery = e.target.value.toLowerCase();
+    renderTable();
+  });
+
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  window.addEventListener('wartung-sync', () => { refresh(); updateSyncLabel(); });
+  window.addEventListener('online', updateSyncLabel);
+  window.addEventListener('offline', updateSyncLabel);
+  window.addEventListener('focus', () => { syncNow(); refresh(); });
+  updateSyncLabel();
+}
+
+async function refresh() {
+  const list = await getAllWartungen();
+  allWartungen = list.filter(w => w.abgeschlossen).reverse();
+  renderStats();
+  renderTable();
+}
+
+function updateSyncLabel() {
+  const el = document.getElementById('nav-sync');
+  if (!el) return;
+  getAllWartungen().then(list => {
+    const pending = list.filter(w => w.syncState === 'pending').length;
+    if (!navigator.onLine) {
+      el.textContent = 'offline' + (pending ? ` · ${pending} ausstehend` : '');
+    } else if (pending) {
+      el.textContent = `synchronisiert … (${pending})`;
+    } else {
+      el.textContent = 'aktuell';
+    }
+  });
+}
+
+function renderStats() {
+  const total = allWartungen.length;
+  const withErr = allWartungen.filter(w => w.sections.some(s => s.items.some(i => i.status === 'fehler'))).length;
+  const allOk = total - withErr;
+  const raeume = new Set(allWartungen.map(w => w.raum)).size;
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card blue">
+      <div class="stat-num">${total}</div>
+      <div class="stat-label">Wartungen gesamt</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${raeume}</div>
+      <div class="stat-label">Räume geprüft</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num green">${allOk}</div>
+      <div class="stat-label">Ohne Befund</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num red">${withErr}</div>
+      <div class="stat-label">Mit Fehlern</div>
+    </div>
+  `;
+}
+
+function renderTable() {
+  let data = allWartungen;
+  if (currentFilter === 'ok') data = data.filter(w => !w.sections.some(s => s.items.some(i => i.status === 'fehler')));
+  if (currentFilter === 'err') data = data.filter(w => w.sections.some(s => s.items.some(i => i.status === 'fehler')));
+  if (searchQuery) data = data.filter(w => w.raum.toLowerCase().includes(searchQuery) || w.person.toLowerCase().includes(searchQuery));
+
+  document.getElementById('table-count').textContent = `${data.length} Einträge`;
+
+  const tbody = document.getElementById('table-body');
+  const empty = document.getElementById('empty-state');
+  const table = document.getElementById('main-table');
+
+  if (data.length === 0) {
+    table.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  table.style.display = '';
+  empty.style.display = 'none';
+
+  tbody.innerHTML = data.map((w) => {
+    const date = new Date(w.datum);
+    const dateStr = date.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric' });
+    const timeStr = date.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' }) + ' Uhr';
+    const allItems = w.sections.flatMap(s => s.items);
+    const okCount = allItems.filter(i => i.status === 'ok').length;
+    const errCount = allItems.filter(i => i.status === 'fehler').length;
+    const hasErr = errCount > 0;
+    const badgeCls = hasErr ? (errCount > 3 ? 'badge-err' : 'badge-warn') : 'badge-ok';
+    const badgeLabel = hasErr ? `⚠ ${errCount} Fehler` : '✓ OK';
+    return `<tr onclick="openModal('${w.id}')">
+      <td class="td-room">${w.raum}</td>
+      <td class="td-person">${w.person}</td>
+      <td class="td-date">${dateStr}</td>
+      <td class="td-date">${timeStr}</td>
+      <td class="td-ok">${okCount}</td>
+      <td class="td-err">${errCount || '–'}</td>
+      <td><span class="badge ${badgeCls}">${badgeLabel}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function openModal(id) {
+  const w = allWartungen.find(x => x.id === id);
+  if (!w) return;
+
+  const date = new Date(w.datum);
+  const dateStr = date.toLocaleDateString('de-DE', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+  const timeStr = date.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+  const allItems = w.sections.flatMap(s => s.items);
+  const okCount = allItems.filter(i => i.status === 'ok').length;
+  const errCount = allItems.filter(i => i.status === 'fehler').length;
+
+  let html = `
+    <div class="modal-room">${w.raum}</div>
+    <div class="modal-meta">${w.person} · ${dateStr}, ${timeStr} Uhr</div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="modal-stat-num g">${okCount}</div><div class="modal-stat-label">OK</div></div>
+      <div class="modal-stat"><div class="modal-stat-num r">${errCount}</div><div class="modal-stat-label">Fehler</div></div>
+      <div class="modal-stat"><div class="modal-stat-num">${allItems.length}</div><div class="modal-stat-label">Gesamt</div></div>
+    </div>
+  `;
+
+  let gIdx = 0;
+  w.sections.forEach(sec => {
+    html += `<div class="modal-section-title">${sec.label}</div>`;
+    sec.items.forEach(item => {
+      gIdx++;
+      const cls = item.status === 'ok' ? 'ok' : 'err';
+      const icon = item.status === 'ok' ? '✅' : '⚠️';
+      html += `<div class="modal-item ${cls}">
+        <div class="modal-item-icon">${icon}</div>
+        <div class="modal-item-text">
+          ${item.text}
+          ${item.fehler ? `<div class="modal-item-fehler">${item.fehler}</div>` : ''}
+        </div>
+        <div class="modal-item-num">#${gIdx}</div>
+      </div>`;
+    });
+  });
+
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#042c58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wartung">
+<title>Hörsaalwartung</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --dunkelblau: #042c58;
+  --hellblau:   #6ab2e7;
+  --hellgruen:  #26d07c;
+  --orange:     #ffa252;
+  --rot:        #e31b4c;
+  --blaugrau:   #507289;
+  --bg:         #eef2f7;
+  --card:       #ffffff;
+  --text:       #042c58;
+  --muted:      #6b88a0;
+  --border:     #d4dfe9;
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box; margin: 0; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  height: 100%;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-top: var(--safe-top);
+}
+button { font-family: inherit; cursor: pointer; border: none; }
+input, select { font-family: inherit; }
+
+/* SCREENS */
+.screen { display: none; flex-direction: column; min-height: calc(100vh - var(--safe-top)); }
+.screen.active { display: flex; }
+
+/* ══ SCREEN 1: START ══ */
+#screen-start { background: var(--dunkelblau); justify-content: flex-end; }
+
+.start-hero {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 24px 24px;
+  gap: 10px;
+}
+.start-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--hellblau); opacity: 0.75;
+}
+.start-title {
+  font-size: 42px; font-weight: 700;
+  color: #fff; text-align: center; line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.start-title em { color: var(--hellblau); font-style: normal; }
+.start-sub {
+  font-size: 14px; color: rgba(255,255,255,0.4);
+  text-align: center; line-height: 1.55; max-width: 240px;
+}
+
+/* Bottom sheet */
+.start-sheet {
+  background: var(--bg);
+  border-radius: 28px 28px 0 0;
+  padding: 28px 20px calc(28px + var(--safe-bottom));
+  display: flex; flex-direction: column; gap: 18px;
+}
+.sheet-title { font-size: 18px; font-weight: 700; }
+
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--blaugrau);
+}
+.field-input, .field-select {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 16px;
+  padding: 15px 16px;
+  outline: none; width: 100%;
+  transition: border-color 0.2s;
+  -webkit-appearance: none; appearance: none;
+}
+.field-input:focus, .field-select:focus { border-color: var(--hellblau); }
+.field-input::placeholder { color: var(--muted); opacity: 0.55; }
+.field-input.error { border-color: var(--rot); }
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: '▾'; position: absolute;
+  right: 16px; top: 50%; transform: translateY(-50%);
+  color: var(--blaugrau); pointer-events: none; font-size: 15px;
+}
+
+.btn-start {
+  background: var(--dunkelblau);
+  color: #fff; border-radius: 16px;
+  font-size: 16px; font-weight: 700;
+  padding: 18px; width: 100%;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn-start:disabled { opacity: 0.3; }
+.btn-start:not(:disabled):active { transform: scale(0.97); opacity: 0.9; }
+
+.start-status {
+  font-size: 12px; color: var(--muted); text-align: center;
+  min-height: 1em;
+}
+.start-status.err { color: var(--rot); }
+
+/* ══ SCREEN 2: CHECKLIST ══ */
+#screen-check { background: var(--bg); }
+
+.check-header {
+  background: var(--dunkelblau);
+  position: sticky; top: 0; z-index: 50;
+}
+.check-header-inner {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px 12px;
+}
+.hdr-room { font-size: 20px; font-weight: 700; color: #fff; flex: 1; }
+.hdr-counter {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px; font-weight: 600;
+  color: var(--hellblau);
+  background: rgba(106,178,231,0.14);
+  padding: 5px 11px; border-radius: 8px;
+}
+.prog-track { height: 4px; background: rgba(106,178,231,0.18); }
+.prog-fill {
+  height: 100%; background: var(--hellgruen);
+  transition: width 0.3s ease; width: 0%;
+}
+
+.check-scroll {
+  flex: 1; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 14px calc(88px + var(--safe-bottom));
+}
+
+/* Section label */
+.sec-label {
+  display: flex; align-items: center; gap: 8px;
+  margin: 22px 0 9px;
+}
+.sec-label:first-child { margin-top: 8px; }
+.sec-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--hellblau); flex-shrink: 0; }
+.sec-txt {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--blaugrau);
+}
+.sec-frac { margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--muted); }
+
+/* Item card */
+.item-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 8px; overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.item-card.current {
+  border-color: var(--hellblau);
+  box-shadow: 0 0 0 4px rgba(106,178,231,0.13);
+}
+.item-card.done-ok  { border-color: #a3e8c4; background: #f4fdf9; }
+.item-card.done-err { border-color: #f5b8c6; background: #fff4f6; }
+
+.item-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 15px 14px; min-height: 56px;
+}
+.item-idx {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--muted);
+  min-width: 22px; text-align: right; flex-shrink: 0;
+}
+.item-txt { flex: 1; font-size: 14px; line-height: 1.45; }
+.item-card.done-ok  .item-txt { color: #1a9060; }
+.item-card.done-err .item-txt { color: var(--rot); }
+.item-icon { font-size: 20px; flex-shrink: 0; }
+
+/* Action buttons — generous touch targets */
+.item-actions { display: flex; border-top: 1px solid var(--border); }
+.act-btn {
+  flex: 1; padding: 17px 10px;
+  background: transparent; font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  transition: background 0.1s;
+}
+.act-btn + .act-btn { border-left: 1px solid var(--border); }
+.act-ok  { color: #1eb86a; }
+.act-ok:active  { background: #edfdf5; }
+.act-err { color: var(--rot); }
+.act-err:active { background: #fff0f3; }
+
+/* Fehler input */
+.fehler-wrap { display: none; flex-direction: column; gap: 8px; padding: 0 14px 14px; }
+.fehler-wrap.open { display: flex; }
+.fehler-inp {
+  background: #fff4f6; border: 1.5px solid var(--rot);
+  border-radius: 12px; padding: 13px 14px;
+  font-size: 15px; outline: none; color: var(--text); width: 100%;
+}
+.fehler-inp::placeholder { color: rgba(227,27,76,0.35); }
+.fehler-save {
+  background: var(--rot); color: #fff;
+  border-radius: 12px; padding: 13px;
+  font-size: 14px; font-weight: 700;
+}
+.fehler-save:active { opacity: 0.84; }
+.err-note { padding: 0 14px 12px 48px; font-size: 12px; color: var(--rot); font-style: italic; line-height: 1.4; }
+
+/* Floating footer */
+.check-footer {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  padding: 11px 14px calc(11px + var(--safe-bottom));
+  background: rgba(238,242,247,0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  display: flex; gap: 10px; z-index: 60;
+}
+.foot-back {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 14px 16px;
+  font-size: 15px; font-weight: 600; color: var(--blaugrau);
+  flex-shrink: 0;
+}
+.foot-back:active { background: var(--border); }
+.foot-info { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.foot-info-name {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+  color: var(--dunkelblau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.foot-info-prog { font-size: 11px; color: var(--muted); }
+.foot-finish {
+  background: var(--hellgruen); color: var(--dunkelblau);
+  border-radius: 14px; padding: 14px 18px;
+  font-size: 15px; font-weight: 700;
+  opacity: 0.3; transition: opacity 0.2s; flex-shrink: 0;
+}
+.foot-finish.ready { opacity: 1; }
+.foot-finish.ready:active { opacity: 0.8; }
+
+/* ══ SCREEN 3: SUMMARY ══ */
+#screen-summary { background: var(--bg); }
+
+.sum-header {
+  background: var(--dunkelblau);
+  padding: 16px 20px 20px;
+  position: sticky; top: 0; z-index: 50;
+}
+.sum-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--hellblau); margin-bottom: 4px;
+}
+.sum-room { font-size: 22px; font-weight: 700; color: #fff; }
+.sum-meta { font-size: 13px; color: rgba(255,255,255,0.42); margin-top: 3px; }
+
+.sum-scroll {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px 14px calc(96px + var(--safe-bottom));
+}
+.sum-chips { display: flex; gap: 10px; margin-bottom: 18px; }
+.chip {
+  flex: 1; border-radius: 16px; padding: 16px 14px; text-align: center;
+}
+.chip-ok  { background: #edfdf7; border: 1.5px solid #b2f0d4; }
+.chip-err { background: #fff4f6; border: 1.5px solid #fac8d4; }
+.chip-num { font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 600; line-height: 1; margin-bottom: 4px; }
+.chip-ok  .chip-num { color: var(--hellgruen); }
+.chip-err .chip-num { color: var(--rot); }
+.chip-lbl { font-size: 12px; color: var(--muted); }
+
+.sum-sec {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--blaugrau); margin: 18px 0 8px;
+}
+.sum-item {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 12px 14px; margin-bottom: 6px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.sum-item.err { background: #fff4f6; border-color: #fac8d4; }
+.sum-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.sum-body { flex: 1; }
+.sum-txt { font-size: 13px; color: var(--text); line-height: 1.4; }
+.sum-err-note { font-size: 11px; color: var(--rot); font-style: italic; margin-top: 3px; }
+.sum-n { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); flex-shrink: 0; }
+
+.sum-footer {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  padding: 11px 14px calc(11px + var(--safe-bottom));
+  background: rgba(238,242,247,0.9);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  display: flex; gap: 10px; z-index: 60;
+}
+.sum-back {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 16px 18px;
+  font-size: 15px; font-weight: 600; color: var(--blaugrau); flex-shrink: 0;
+}
+.sum-back:active { background: var(--border); }
+.btn-confirm {
+  flex: 1; background: var(--dunkelblau); color: #fff;
+  border-radius: 14px; padding: 16px;
+  font-size: 16px; font-weight: 700;
+}
+.btn-confirm:active { opacity: 0.84; }
+.btn-confirm:disabled { opacity: 0.4; }
+
+/* ══ SCREEN 4: DONE ══ */
+#screen-done {
+  background: var(--dunkelblau);
+  align-items: center; justify-content: center;
+  gap: 18px; padding: 40px 28px calc(40px + var(--safe-bottom));
+}
+.done-anim {
+  font-size: 72px;
+  animation: popIn 0.5s cubic-bezier(.36,1.6,.6,1) both;
+}
+@keyframes popIn {
+  from { transform: scale(0) rotate(-15deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0deg);   opacity: 1; }
+}
+.done-title { font-size: 28px; font-weight: 700; color: #fff; text-align: center; }
+.done-pill {
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+  background: rgba(106,178,231,0.13); color: var(--hellblau);
+  padding: 8px 20px; border-radius: 100px;
+  border: 1px solid rgba(106,178,231,0.28);
+}
+.done-sub {
+  font-size: 14px; color: rgba(255,255,255,0.42);
+  text-align: center; line-height: 1.6; max-width: 250px;
+}
+.done-sync {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  color: rgba(255,255,255,0.5); text-align: center;
+}
+.done-actions { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.done-new {
+  background: var(--hellgruen); color: var(--dunkelblau);
+  border-radius: 16px; padding: 18px;
+  font-size: 16px; font-weight: 700; width: 100%;
+}
+.done-new:active { opacity: 0.85; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  left: 50%; bottom: calc(94px + var(--safe-bottom));
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(4,44,88,0.92); color: #fff;
+  padding: 10px 20px; border-radius: 100px;
+  font-size: 13px; font-weight: 500;
+  opacity: 0; transition: opacity 0.25s, transform 0.25s;
+  z-index: 200; white-space: nowrap; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ══ SCREEN 1: START ══ -->
+<section class="screen active" id="screen-start">
+  <div class="start-hero">
+    <span class="start-eyebrow">TU Kaiserslautern</span>
+    <h1 class="start-title">Hörsaal<br><em>Wartung</em></h1>
+    <p class="start-sub">Raum auswählen und Prüfung starten.</p>
+  </div>
+  <div class="start-sheet">
+    <div class="sheet-title">Neue Prüfung</div>
+    <div class="field">
+      <label class="field-label" for="raum-select">Hörsaal</label>
+      <div class="select-wrap">
+        <select class="field-select" id="raum-select">
+          <option value="">– Raum auswählen –</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="person-input">Dein Name</label>
+      <input class="field-input" id="person-input" type="text"
+             placeholder="Vorname Nachname"
+             autocomplete="name" autocorrect="off" spellcheck="false">
+    </div>
+    <button class="btn-start" id="start-btn" disabled>Wartung starten →</button>
+    <div class="start-status" id="start-status"></div>
+  </div>
+</section>
+
+<!-- ══ SCREEN 2: CHECKLIST ══ -->
+<section class="screen" id="screen-check">
+  <div class="check-header">
+    <div class="check-header-inner">
+      <div class="hdr-room" id="hdr-room">–</div>
+      <div class="hdr-counter" id="hdr-counter">0/0</div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div class="check-scroll" id="check-scroll"></div>
+
+  <div class="check-footer">
+    <button class="foot-back" id="back-btn">← Zurück</button>
+    <div class="foot-info">
+      <div class="foot-info-name" id="foot-name">–</div>
+      <div class="foot-info-prog" id="foot-prog">0 von 0 erledigt</div>
+    </div>
+    <button class="foot-finish" id="finish-btn">Fertig</button>
+  </div>
+</section>
+
+<!-- ══ SCREEN 3: SUMMARY ══ -->
+<section class="screen" id="screen-summary">
+  <div class="sum-header">
+    <div class="sum-eyebrow">Gesamtübersicht</div>
+    <div class="sum-room" id="sum-room">–</div>
+    <div class="sum-meta" id="sum-meta">–</div>
+  </div>
+  <div class="sum-scroll" id="sum-scroll"></div>
+  <div class="sum-footer">
+    <button class="sum-back" id="sum-back-btn">← Zurück</button>
+    <button class="btn-confirm" id="confirm-btn">✓ Speichern &amp; Abschließen</button>
+  </div>
+</section>
+
+<!-- ══ SCREEN 4: DONE ══ -->
+<section class="screen" id="screen-done">
+  <div class="done-anim">✅</div>
+  <h2 class="done-title">Gespeichert!</h2>
+  <div class="done-pill" id="done-pill">–</div>
+  <p class="done-sub">Die Wartungsprüfung wurde erfolgreich abgeschlossen und lokal gespeichert.</p>
+  <div class="done-sync" id="done-sync">Wird synchronisiert …</div>
+  <div class="done-actions">
+    <button class="done-new" id="done-new-btn">Neuen Raum prüfen</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="/app-db.js"></script>
+<script>
+/* ─── State ─── */
+let wartung  = null;
+let allItems = [];
+let CONFIG   = null;
+
+/* ─── Boot ─── */
+(async function boot() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW registration failed:', err));
+  }
+
+  document.getElementById('raum-select').addEventListener('change', validateForm);
+  document.getElementById('person-input').addEventListener('input', validateForm);
+  document.getElementById('start-btn').addEventListener('click', startWartung);
+  document.getElementById('back-btn').addEventListener('click', stepBack);
+  document.getElementById('finish-btn').addEventListener('click', showSummary);
+  document.getElementById('sum-back-btn').addEventListener('click', () => show('check'));
+  document.getElementById('confirm-btn').addEventListener('click', confirmSave);
+  document.getElementById('done-new-btn').addEventListener('click', resetToStart);
+
+  window.addEventListener('wartung-sync', refreshDoneSyncState);
+
+  await initConfig();
+})();
+
+async function initConfig() {
+  const sel    = document.getElementById('raum-select');
+  const status = document.getElementById('start-status');
+  try {
+    CONFIG = await loadConfig();
+  } catch (e) {
+    CONFIG = null;
+  }
+
+  if (!CONFIG || !Array.isArray(CONFIG.raeume) || !CONFIG.raeume.length) {
+    sel.innerHTML = '<option value="">– keine Konfiguration –</option>';
+    status.className = 'start-status err';
+    status.textContent = 'Keine Verbindung. Bitte die App einmal online öffnen.';
+    validateForm();
+    return;
+  }
+
+  sel.innerHTML = '<option value="">– Raum auswählen –</option>';
+  CONFIG.raeume.forEach(r => {
+    const o = document.createElement('option');
+    o.value = r; o.textContent = r;
+    sel.appendChild(o);
+  });
+  status.className = 'start-status';
+  status.textContent = navigator.onLine ? '' : 'Offline – gespeicherte Konfiguration wird verwendet.';
+  validateForm();
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function validateForm() {
+  const ok = CONFIG &&
+             document.getElementById('raum-select').value &&
+             document.getElementById('person-input').value.trim();
+  document.getElementById('start-btn').disabled = !ok;
+}
+
+/* ─── Start ─── */
+function startWartung() {
+  const raum   = document.getElementById('raum-select').value;
+  const person = document.getElementById('person-input').value.trim();
+  wartung  = createWartung(raum, person, CONFIG.checkliste);
+  allItems = wartung.sections.flatMap(s => s.items);
+
+  document.getElementById('hdr-room').textContent  = raum;
+  document.getElementById('foot-name').textContent = raum + ' · ' + person;
+
+  renderList();
+  show('check');
+}
+
+/* ─── Render ─── */
+function renderList() {
+  const container = document.getElementById('check-scroll');
+  container.innerHTML = '';
+
+  const firstPending = allItems.find(i => i.status === null);
+  const fpId = firstPending ? firstPending.id : null;
+  let gi = 0;
+
+  wartung.sections.forEach(sec => {
+    const doneN = sec.items.filter(i => i.status !== null).length;
+
+    const sl = document.createElement('div');
+    sl.className = 'sec-label';
+    sl.innerHTML = `<div class="sec-pip"></div>
+      <div class="sec-txt">${sec.label}</div>
+      <div class="sec-frac">${doneN}/${sec.items.length}</div>`;
+    container.appendChild(sl);
+
+    sec.items.forEach(item => {
+      gi++;
+      container.appendChild(buildCard(item, gi, fpId));
+    });
+  });
+
+  updateProgress();
+
+  if (fpId) {
+    requestAnimationFrame(() => {
+      const el = document.getElementById('card-' + fpId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+}
+
+function buildCard(item, num, fpId) {
+  const card = document.createElement('div');
+  card.className = 'item-card';
+  card.id = 'card-' + item.id;
+
+  if      (item.status === 'ok')     card.classList.add('done-ok');
+  else if (item.status === 'fehler') card.classList.add('done-err');
+  else if (item.id === fpId)         card.classList.add('current');
+
+  const icon = item.status === 'ok' ? '✅' : item.status === 'fehler' ? '⚠️' : '';
+
+  card.innerHTML = `
+    <div class="item-row">
+      <span class="item-idx">${num}</span>
+      <span class="item-txt">${item.text}</span>
+      <span class="item-icon">${icon}</span>
+    </div>
+  `;
+
+  if (item.status === 'fehler' && item.fehler) {
+    const note = document.createElement('div');
+    note.className = 'err-note';
+    note.textContent = '→ ' + item.fehler;
+    card.appendChild(note);
+  }
+
+  // Show action buttons only for the active pending item
+  if (item.status === null && item.id === fpId) {
+    const actions = document.createElement('div');
+    actions.className = 'item-actions';
+
+    const okBtn = document.createElement('button');
+    okBtn.className = 'act-btn act-ok';
+    okBtn.innerHTML = '✓ OK';
+    okBtn.addEventListener('click', () => mark(item, 'ok'));
+
+    const errBtn = document.createElement('button');
+    errBtn.className = 'act-btn act-err';
+    errBtn.innerHTML = '⚠ Fehler';
+    errBtn.addEventListener('click', () => openFehler(item, card));
+
+    actions.appendChild(okBtn);
+    actions.appendChild(errBtn);
+    card.appendChild(actions);
+  }
+
+  return card;
+}
+
+function mark(item, status, fehlerText) {
+  item.status = status;
+  item.fehler = fehlerText || '';
+  renderList();
+}
+
+function openFehler(item, card) {
+  const existingActions = card.querySelector('.item-actions');
+  if (existingActions) existingActions.remove();
+
+  const wrap = document.createElement('div');
+  wrap.className = 'fehler-wrap open';
+
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'fehler-inp';
+  inp.placeholder = 'Fehler beschreiben (optional)…';
+  inp.value = item.fehler || '';
+
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'fehler-save';
+  saveBtn.textContent = '⚠ Als Fehler speichern';
+  saveBtn.addEventListener('click', () => mark(item, 'fehler', inp.value.trim()));
+
+  wrap.appendChild(inp);
+  wrap.appendChild(saveBtn);
+  card.appendChild(wrap);
+  setTimeout(() => inp.focus(), 60);
+}
+
+/* ─── Step back ─── */
+function stepBack() {
+  let last = null;
+  for (let i = allItems.length - 1; i >= 0; i--) {
+    if (allItems[i].status !== null) { last = allItems[i]; break; }
+  }
+  if (!last) { show('start'); return; }
+  last.status = null;
+  last.fehler = '';
+  toast('Schritt zurückgesetzt');
+  renderList();
+}
+
+/* ─── Progress ─── */
+function updateProgress() {
+  const done  = allItems.filter(i => i.status !== null).length;
+  const total = allItems.length;
+  document.getElementById('prog-fill').style.width   = (total ? done / total * 100 : 0) + '%';
+  document.getElementById('hdr-counter').textContent = done + '/' + total;
+  document.getElementById('foot-prog').textContent   = done + ' von ' + total + ' erledigt';
+  document.getElementById('finish-btn').classList.toggle('ready', done === total);
+}
+
+/* ─── Summary ─── */
+function showSummary() {
+  if (allItems.some(i => i.status === null)) {
+    toast('Bitte alle Punkte abarbeiten!');
+    return;
+  }
+
+  const w       = wartung;
+  const now     = new Date();
+  const dateStr = now.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric' });
+  const timeStr = now.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+  const okN     = allItems.filter(i => i.status === 'ok').length;
+  const erN     = allItems.filter(i => i.status === 'fehler').length;
+
+  document.getElementById('sum-room').textContent = w.raum;
+  document.getElementById('sum-meta').textContent = w.person + '  ·  ' + dateStr + '  ·  ' + timeStr + ' Uhr';
+
+  const scroll = document.getElementById('sum-scroll');
+  scroll.innerHTML = `<div class="sum-chips">
+    <div class="chip chip-ok"><div class="chip-num">${okN}</div><div class="chip-lbl">OK</div></div>
+    <div class="chip chip-err"><div class="chip-num">${erN}</div><div class="chip-lbl">Fehler</div></div>
+  </div>`;
+
+  if (erN > 0) {
+    const lbl = document.createElement('div');
+    lbl.className = 'sum-sec'; lbl.textContent = 'Punkte mit Fehlern';
+    scroll.appendChild(lbl);
+    let gi = 0;
+    w.sections.forEach(sec => sec.items.forEach(item => { gi++; if (item.status === 'fehler') scroll.appendChild(makeSumItem(item, gi)); }));
+  }
+
+  let gi2 = 0;
+  w.sections.forEach(sec => {
+    const lbl = document.createElement('div');
+    lbl.className = 'sum-sec'; lbl.textContent = sec.label;
+    scroll.appendChild(lbl);
+    sec.items.forEach(item => { gi2++; scroll.appendChild(makeSumItem(item, gi2)); });
+  });
+
+  show('summary');
+}
+
+function makeSumItem(item, num) {
+  const el = document.createElement('div');
+  el.className = 'sum-item' + (item.status === 'fehler' ? ' err' : '');
+  el.innerHTML = `
+    <div class="sum-icon">${item.status === 'ok' ? '✅' : '⚠️'}</div>
+    <div class="sum-body">
+      <div class="sum-txt">${item.text}</div>
+      ${item.fehler ? `<div class="sum-err-note">${item.fehler}</div>` : ''}
+    </div>
+    <div class="sum-n">#${num}</div>
+  `;
+  return el;
+}
+
+/* ─── Save ─── */
+async function confirmSave() {
+  wartung.abgeschlossen = true;
+  wartung.datum = new Date().toISOString();
+
+  const btn = document.getElementById('confirm-btn');
+  btn.disabled = true;
+  try {
+    await saveWartung(wartung);
+  } catch (e) {
+    btn.disabled = false;
+    toast('Konnte nicht gespeichert werden');
+    return;
+  }
+
+  document.getElementById('done-pill').textContent = wartung.raum + ' · ' + wartung.person;
+  refreshDoneSyncState();
+  show('done');
+}
+
+function refreshDoneSyncState() {
+  const el = document.getElementById('done-sync');
+  if (!el || !wartung) return;
+  getAllWartungen().then(list => {
+    const rec = list.find(w => w.id === wartung.id);
+    if (rec && rec.syncState === 'synced') {
+      el.textContent = '✓ Mit dem Server synchronisiert';
+    } else if (!navigator.onLine) {
+      el.textContent = 'Offline gespeichert – synct automatisch, sobald online.';
+    } else {
+      el.textContent = 'Wird synchronisiert …';
+    }
+  });
+}
+
+function resetToStart() {
+  wartung = null; allItems = [];
+  document.getElementById('raum-select').value = '';
+  document.getElementById('person-input').value = '';
+  document.getElementById('start-btn').disabled = true;
+  document.getElementById('done-sync').textContent = 'Wird synchronisiert …';
+  show('start');
+}
+</script>
+</body>
+</html>

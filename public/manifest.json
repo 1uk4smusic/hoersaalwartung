@@ -1,0 +1,20 @@
+{
+  "name": "Hörsaalwartung",
+  "short_name": "Wartung",
+  "description": "Hörsaalwartung Checkliste – TU Kaiserslautern",
+  "id": "/",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#042c58",
+  "theme_color": "#042c58",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%23042c58'/><text y='130' x='96' font-size='110' text-anchor='middle'>✅</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

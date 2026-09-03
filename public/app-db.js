@@ -1,0 +1,220 @@
+/* app-db.js — local IndexedDB store + offline sync engine (v1)
+ *
+ * Replaces the old localStorage layer. Every Wartung is written locally first
+ * (works offline) and pushed to the server as soon as a connection is available.
+ *
+ * Public globals (no build step):
+ *   loadConfig()                 -> Promise<{version, raeume, checkliste}>
+ *   createWartung(raum, person, checkliste) -> wartung object (not yet persisted)
+ *   saveWartung(wartung)         -> Promise<wartung>  (persists locally + triggers sync)
+ *   getAllWartungen()            -> Promise<wartung[]>
+ *   syncNow()                    -> Promise<void>
+ *
+ * A `wartung-sync` event is dispatched on `window` after every sync attempt.
+ */
+(function () {
+  'use strict';
+
+  var IDB_NAME = 'hoersaalwartung';
+  var IDB_VERSION = 1;
+  var S_WARTUNGEN = 'wartungen';
+  var S_META = 'meta';
+
+  /* ─── IndexedDB helpers ─────────────────────────────────────────────── */
+  var _dbPromise = null;
+  function db() {
+    if (_dbPromise) return _dbPromise;
+    _dbPromise = new Promise(function (resolve, reject) {
+      var req = indexedDB.open(IDB_NAME, IDB_VERSION);
+      req.onupgradeneeded = function (e) {
+        var d = e.target.result;
+        if (!d.objectStoreNames.contains(S_WARTUNGEN)) {
+          var os = d.createObjectStore(S_WARTUNGEN, { keyPath: 'id' });
+          os.createIndex('syncState', 'syncState', { unique: false });
+          os.createIndex('updatedAt', 'updatedAt', { unique: false });
+        }
+        if (!d.objectStoreNames.contains(S_META)) {
+          d.createObjectStore(S_META, { keyPath: 'k' });
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+    return _dbPromise;
+  }
+
+  function reqP(r) {
+    return new Promise(function (res, rej) {
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function store(name, mode) {
+    return db().then(function (d) { return d.transaction(name, mode).objectStore(name); });
+  }
+  function idbGetAll(name) { return store(name, 'readonly').then(function (os) { return reqP(os.getAll()); }); }
+  function idbGet(name, key) { return store(name, 'readonly').then(function (os) { return reqP(os.get(key)); }); }
+  function idbPut(name, val) { return store(name, 'readwrite').then(function (os) { return reqP(os.put(val)); }); }
+
+  function metaGet(k) { return idbGet(S_META, k).then(function (row) { return row ? row.v : null; }); }
+  function metaSet(k, v) { return idbPut(S_META, { k: k, v: v }); }
+
+  /* ─── Config ────────────────────────────────────────────────────────── */
+  // Fetch from the server; fall back to the last cached copy when offline.
+  function loadConfig() {
+    return fetch('/api/config', { credentials: 'same-origin' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('config HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (cfg) { return metaSet('config', cfg).then(function () { return cfg; }); })
+      .catch(function (err) {
+        return metaGet('config').then(function (cached) {
+          if (cached) return cached;
+          throw err;
+        });
+      });
+  }
+
+  /* ─── Wartungen ─────────────────────────────────────────────────────── */
+  function newId() {
+    if (self.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return 'w_' + Date.now() + '_' + Math.random().toString(16).slice(2);
+  }
+
+  function createWartung(raum, person, checkliste) {
+    var now = new Date().toISOString();
+    return {
+      id: newId(),
+      raum: raum,
+      person: person,
+      datum: now,
+      abgeschlossen: false,
+      updatedAt: now,
+      syncState: 'pending',
+      sections: (checkliste || []).map(function (sec) {
+        return {
+          key: sec.key,
+          label: sec.label,
+          items: sec.items.map(function (text, i) {
+            return { id: sec.key + '_' + i, text: text, status: null, fehler: '' };
+          }),
+        };
+      }),
+    };
+  }
+
+  function saveWartung(wartung) {
+    wartung.updatedAt = new Date().toISOString();
+    wartung.syncState = 'pending';
+    return idbPut(S_WARTUNGEN, wartung).then(function () {
+      requestSync();
+      return wartung;
+    });
+  }
+
+  function getAllWartungen() { return idbGetAll(S_WARTUNGEN); }
+
+  /* ─── Sync engine ───────────────────────────────────────────────────── */
+  var _syncing = false;
+
+  function syncNow() {
+    if (_syncing) return Promise.resolve();
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve();
+    _syncing = true;
+    return pushPending()
+      .then(pullChanges)
+      .catch(function (e) { if (typeof console !== 'undefined') console.warn('sync failed:', e); })
+      .then(function () {
+        _syncing = false;
+        if (typeof window !== 'undefined') window.dispatchEvent(new Event('wartung-sync'));
+      });
+  }
+
+  function pushPending() {
+    return idbGetAll(S_WARTUNGEN).then(function (all) {
+      var pending = all.filter(function (w) { return w.syncState === 'pending'; });
+      return pending.reduce(function (chain, w) {
+        return chain.then(function () {
+          return fetch('/api/wartungen/' + encodeURIComponent(w.id), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(w),
+          })
+            .then(function (r) {
+              if (!r.ok) throw new Error('push HTTP ' + r.status);
+              return r.json();
+            })
+            .then(function (res) {
+              var stored = (res && res.wartung) || w;
+              stored.syncState = 'synced';
+              return idbPut(S_WARTUNGEN, stored);
+            });
+        });
+      }, Promise.resolve());
+    });
+  }
+
+  function pullChanges() {
+    return metaGet('lastSync').then(function (since) {
+      var url = '/api/wartungen' + (since ? '?since=' + encodeURIComponent(since) : '');
+      return fetch(url, { credentials: 'same-origin' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('pull HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (res) {
+          var list = (res && res.wartungen) || [];
+          return list
+            .reduce(function (chain, remote) {
+              return chain.then(function () {
+                return idbGet(S_WARTUNGEN, remote.id).then(function (local) {
+                  // A local copy still waiting to be pushed always wins.
+                  if (local && local.syncState === 'pending') return;
+                  remote.syncState = 'synced';
+                  return idbPut(S_WARTUNGEN, remote);
+                });
+              });
+            }, Promise.resolve())
+            .then(function () {
+              if (res && res.serverTime) return metaSet('lastSync', res.serverTime);
+            });
+        });
+    });
+  }
+
+  // Prefer a real Background Sync (fires even after the app is closed);
+  // always also try an immediate sync while the page is open.
+  function requestSync() {
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'SyncManager' in self) {
+      navigator.serviceWorker.ready
+        .then(function (reg) { return reg.sync.register('sync-wartungen'); })
+        .catch(function () { /* falls through to syncNow below */ });
+    }
+    syncNow();
+  }
+
+  /* ─── Triggers ──────────────────────────────────────────────────────── */
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', function () { syncNow(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) syncNow();
+    });
+    setInterval(function () { syncNow(); }, 30000);
+
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'synced') window.dispatchEvent(new Event('wartung-sync'));
+      });
+    }
+    syncNow();
+  }
+
+  /* ─── Exports ───────────────────────────────────────────────────────── */
+  self.loadConfig = loadConfig;
+  self.createWartung = createWartung;
+  self.saveWartung = saveWartung;
+  self.getAllWartungen = getAllWartungen;
+  self.syncNow = syncNow;
+})();
