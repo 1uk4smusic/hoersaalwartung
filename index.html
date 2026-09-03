@@ -929,7 +929,7 @@ function buildCard(item, num, fpId) {
 function mark(item, status, fehlerText) {
   item.status = status;
   item.fehler = fehlerText || '';
-  if (navigator.vibrate) navigator.vibrate(status === 'fehler' ? [15, 110, 15] : 12);
+  if (navigator.vibrate) navigator.vibrate(status === 'fehler' ? [18, 200, 18] : 14);
   renderList();
 }
 
