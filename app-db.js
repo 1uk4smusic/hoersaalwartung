@@ -62,7 +62,7 @@
   /* ─── Config ────────────────────────────────────────────────────────── */
   // Fetch from the server; fall back to the last cached copy when offline.
   function loadConfig() {
-    return fetch('/api/config', { credentials: 'same-origin' })
+    return fetch('api/config', { credentials: 'same-origin' })
       .then(function (r) {
         if (!r.ok) throw new Error('config HTTP ' + r.status);
         return r.json();
@@ -136,7 +136,7 @@
       var pending = all.filter(function (w) { return w.syncState === 'pending'; });
       return pending.reduce(function (chain, w) {
         return chain.then(function () {
-          return fetch('/api/wartungen/' + encodeURIComponent(w.id), {
+          return fetch('api/wartungen/' + encodeURIComponent(w.id), {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'same-origin',
@@ -158,7 +158,7 @@
 
   function pullChanges() {
     return metaGet('lastSync').then(function (since) {
-      var url = '/api/wartungen' + (since ? '?since=' + encodeURIComponent(since) : '');
+      var url = 'api/wartungen' + (since ? '?since=' + encodeURIComponent(since) : '');
       return fetch(url, { credentials: 'same-origin' })
         .then(function (r) {
           if (!r.ok) throw new Error('pull HTTP ' + r.status);

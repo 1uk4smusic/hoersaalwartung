@@ -1,12 +1,18 @@
-/* sw.js — app-shell cache + background sync (v1) */
+/* sw.js — app-shell cache + background sync (v1)
+ *
+ * Served from <base>/sw.js (e.g. /wartung/sw.js), so its scope is <base>/.
+ * All paths below are derived from the SW location — no hard-coded prefix.
+ */
 
 const CACHE = 'hoersaal-v1';
+const BASE = new URL('./', self.location).pathname; // e.g. "/wartung/"
+const API_PREFIX = BASE + 'api/';
 const SHELL = [
-  '/',
-  '/index.html',
-  '/dashboard.html',
-  '/app-db.js',
-  '/manifest.json',
+  BASE,
+  BASE + 'index.html',
+  BASE + 'dashboard.html',
+  BASE + 'app-db.js',
+  BASE + 'manifest.json',
 ];
 
 self.addEventListener('install', (e) => {
@@ -30,7 +36,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
 
   // API calls are never cached — always hit the network.
-  if (url.origin === location.origin && url.pathname.startsWith('/api/')) return;
+  if (url.origin === location.origin && url.pathname.startsWith(API_PREFIX)) return;
 
   // Google Fonts: cache-first runtime cache so the app renders offline.
   if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
@@ -44,8 +50,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Same-origin assets: cache-first, then network, then the app shell.
-  if (url.origin === location.origin) {
+  // Same-origin assets under our scope: cache-first, then network, then shell.
+  if (url.origin === location.origin && url.pathname.startsWith(BASE)) {
     e.respondWith(
       caches.match(req).then((hit) =>
         hit ||
@@ -57,7 +63,7 @@ self.addEventListener('fetch', (e) => {
             }
             return res;
           })
-          .catch(() => caches.match('/index.html'))
+          .catch(() => caches.match(BASE + 'index.html'))
       )
     );
   }
@@ -100,7 +106,7 @@ function pushPending() {
         const chain = pending.reduce(
           (p, w) =>
             p.then(() =>
-              fetch('/api/wartungen/' + encodeURIComponent(w.id), {
+              fetch(API_PREFIX + 'wartungen/' + encodeURIComponent(w.id), {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'same-origin',

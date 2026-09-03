@@ -1,0 +1,41 @@
+# Beispiel: Hörsaalwartung als Unterpfad /wartung in einen bestehenden
+# HTTPS-vhost einhängen. In die passende <VirtualHost *:443> ... </VirtualHost>
+# übernehmen (oder als separate conf einbinden) und Apache neu laden.
+#
+# Voraussetzungen:  a2enmod rewrite headers   (Debian/Ubuntu)
+#                   PHP als Modul ODER php-fpm bereits für den vhost aktiv
+
+Alias /wartung /var/www/wartung
+
+<Directory /var/www/wartung>
+    Require all granted
+    Options -Indexes
+    DirectoryIndex index.html
+    AllowOverride None          # Regeln stehen hier, .htaccess wird nicht gebraucht
+
+    # ── gemeinsames Passwort ──────────────────────────────────────────
+    # htpasswd -c /etc/apache2/wartung.htpasswd hiwi
+    AuthType Basic
+    AuthName "Hoersaalwartung"
+    AuthUserFile /etc/apache2/wartung.htpasswd
+    Require valid-user
+
+    # ── API-Routing: /wartung/api/<x> -> api.php?__route=/<x> ─────────
+    <IfModule mod_rewrite.c>
+        RewriteEngine On
+        RewriteBase /wartung/
+        RewriteRule ^api/?$    api.php?__route=/    [QSA,L]
+        RewriteRule ^api/(.+)$ api.php?__route=/$1  [QSA,L]
+    </IfModule>
+</Directory>
+
+# interne Verzeichnisse / DB-Dateien sperren
+<DirectoryMatch "^/var/www/wartung/(data|lib)">
+    Require all denied
+</DirectoryMatch>
+<FilesMatch "\.(db|db-wal|db-shm|sqlite|sqlite3)$">
+    Require all denied
+</FilesMatch>
+
+# Falls php-fpm genutzt wird und die Authorization-Weitergabe fehlt, ist sie
+# hier nicht nötig – die Authentifizierung macht Apache selbst (Require valid-user).

@@ -22,14 +22,14 @@
     try { localStorage.setItem(LS, view); } catch (e) {}
     params.delete('view');
     history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : ''));
-    if (view === 'dashboard') location.replace('/dashboard.html');
+    if (view === 'dashboard') location.replace('dashboard.html');
     return;
   }
 
   var pref = null;
   try { pref = localStorage.getItem(LS); } catch (e) {}
   if (pref === 'app') return;
-  if (pref === 'dashboard') { location.replace('/dashboard.html'); return; }
+  if (pref === 'dashboard') { location.replace('dashboard.html'); return; }
 
   var standalone = navigator.standalone === true ||
     (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -38,7 +38,7 @@
   var touch = (navigator.maxTouchPoints || 0) > 0;
   if (touch && window.innerWidth < 1024) return;
 
-  location.replace('/dashboard.html');
+  location.replace('dashboard.html');
 })();
 </script>
 <meta name="theme-color" content="#042c58">
@@ -46,7 +46,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wartung">
 <title>Hörsaalwartung</title>
-<link rel="manifest" href="/manifest.json">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -461,7 +461,7 @@ input, select { font-family: inherit; }
     </div>
     <button class="btn-start" id="start-btn" disabled>Wartung starten →</button>
     <div class="start-status" id="start-status"></div>
-    <a class="start-switch" href="/dashboard.html">Zur Wartungsübersicht →</a>
+    <a class="start-switch" href="dashboard.html">Zur Wartungsübersicht →</a>
   </div>
 </section>
 
@@ -515,7 +515,7 @@ input, select { font-family: inherit; }
 
 <div class="toast" id="toast"></div>
 
-<script src="/app-db.js"></script>
+<script src="app-db.js"></script>
 <script>
 /* ─── State ─── */
 let wartung  = null;
@@ -525,7 +525,7 @@ let CONFIG   = null;
 /* ─── Boot ─── */
 (async function boot() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW registration failed:', err));
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW registration failed:', err));
   }
 
   document.getElementById('raum-select').addEventListener('change', validateForm);

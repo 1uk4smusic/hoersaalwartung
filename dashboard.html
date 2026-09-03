@@ -14,7 +14,7 @@
   try { localStorage.setItem(LS, view); } catch (e) {}
   params.delete('view');
   history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : ''));
-  if (view === 'app') location.replace('/index.html');
+  if (view === 'app') location.replace('index.html');
 })();
 </script>
 <meta name="theme-color" content="#042c58">
@@ -346,8 +346,8 @@ td { padding: 14px 16px; vertical-align: middle; }
   <div class="nav-logo">TU KL</div>
   <div class="nav-title">Hörsaalwartung – Übersicht</div>
   <div class="nav-sync" id="nav-sync"></div>
-  <a href="/index.html?view=app" class="nav-link" title="Diese Ansicht auf dem Gerät merken">📱 App-Ansicht</a>
-  <a href="/index.html?once=1" class="nav-link">+ Neue Wartung</a>
+  <a href="index.html?view=app" class="nav-link" title="Diese Ansicht auf dem Gerät merken">📱 App-Ansicht</a>
+  <a href="index.html?once=1" class="nav-link">+ Neue Wartung</a>
 </nav>
 
 <main>
@@ -383,7 +383,7 @@ td { padding: 14px 16px; vertical-align: middle; }
     <div id="empty-state" style="display:none" class="empty-state">
       <div class="icon">📋</div>
       <p>Noch keine Wartungen gespeichert.<br>Starte eine Prüfung in der App.</p>
-      <a href="/index.html?once=1">Wartung starten</a>
+      <a href="index.html?once=1">Wartung starten</a>
     </div>
   </div>
 </main>
@@ -396,7 +396,7 @@ td { padding: 14px 16px; vertical-align: middle; }
   </div>
 </div>
 
-<script src="/app-db.js"></script>
+<script src="app-db.js"></script>
 <script>
 let allWartungen = [];
 let currentFilter = 'all';
@@ -404,7 +404,7 @@ let searchQuery = '';
 
 async function init() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
   await refresh();

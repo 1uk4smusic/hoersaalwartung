@@ -1,0 +1,35 @@
+# Hörsaalwartung – Apache-Konfiguration für den Unterpfad /wartung
+# Wirkt nur, wenn der vhost für dieses Verzeichnis "AllowOverride All"
+# (mindestens FileInfo + Options + AuthConfig) erlaubt. Alternativ den
+# Inhalt in den vhost-Block übernehmen: siehe apache/wartung.conf.example
+
+Options -Indexes
+DirectoryIndex index.html
+
+# ── gemeinsames Passwort (von den HiWis einmal einzugeben) ──────────────
+# Auskommentieren und Pfad zur htpasswd-Datei anpassen. Datei anlegen mit:
+#   htpasswd -c /etc/apache2/wartung.htpasswd hiwi
+#
+# AuthType Basic
+# AuthName "Hoersaalwartung"
+# AuthUserFile /etc/apache2/wartung.htpasswd
+# Require valid-user
+
+# ── API-Routing: /wartung/api/<x>  ->  api.php?__route=/<x> ─────────────
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /wartung/
+
+    RewriteRule ^api/?$        api.php?__route=/       [QSA,L]
+    RewriteRule ^api/(.+)$     api.php?__route=/$1     [QSA,L]
+</IfModule>
+
+# ── interne Dateien niemals ausliefern ────────────────────────────────
+RedirectMatch 404 (?i)/(data|lib)(/|$)
+RedirectMatch 404 (?i)\.(db|db-wal|db-shm|sqlite|sqlite3)$
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|json|js)$">
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+</IfModule>
