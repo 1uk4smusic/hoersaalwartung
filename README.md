@@ -56,6 +56,28 @@ Reverse-Proxy.
 
 Alles außer `/api/health` liegt hinter HTTP Basic Auth (`APP_USER` / `APP_PASSWORD`).
 
+## Ansicht-Weiche (Handy vs. Desktop)
+
+Beim Aufruf der Wurzel-URL entscheidet ein kleines Skript in `index.html`, welche
+Ansicht gezeigt wird:
+
+1. Installierte PWA (`display-mode: standalone`) → immer die Wartungs-App.
+2. Gemerkte Wahl in `localStorage` (`hw:preferredView`) → wird befolgt.
+3. Touch-Gerät mit Viewport < 1024 px → Wartungs-App.
+4. Sonst → Weiterleitung auf `/dashboard.html`.
+
+URL-Parameter:
+
+- `?view=app` / `?view=dashboard` – Ansicht wählen **und** dauerhaft auf dem Gerät
+  merken. Die Umschalt-Links auf beiden Seiten benutzen das.
+- `?once=1` – die Wartungs-App einmalig öffnen, ohne die Weiche und ohne die
+  gemerkte Wahl zu ändern (z. B. „+ Neue Wartung" vom Desktop-Dashboard aus).
+
+Es gibt bewusst **keine** Abfrage eines „Gerätetyps" – die ist im Web nicht
+zuverlässig (iPadOS meldet sich als Desktop, „Desktop-Seite anfordern" auf Android
+ebenso). Die Automatik muss nur meistens richtig liegen; der Umschalt-Link plus
+`localStorage`-Merker fängt den Rest ab.
+
 ## Sync-Modell
 
 - Jede Wartung bekommt clientseitig eine UUID und wird sofort in IndexedDB

@@ -3,6 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>
+/* Ansicht-Weiche: Desktop-Browser -> Dashboard. Ausnahmen: installierte PWA,
+   gemerkte Wahl (?view=app|dashboard, in localStorage), Touch-Gerät < 1024px,
+   oder Einmal-Aufruf (?once=1). Läuft bewusst blockierend, um Flackern zu vermeiden. */
+(function () {
+  var LS = 'hw:preferredView';
+  var params = new URLSearchParams(location.search);
+
+  if (params.get('once')) {
+    params.delete('once');
+    history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : ''));
+    return;
+  }
+
+  var view = params.get('view');
+  if (view === 'app' || view === 'dashboard') {
+    try { localStorage.setItem(LS, view); } catch (e) {}
+    params.delete('view');
+    history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : ''));
+    if (view === 'dashboard') location.replace('/dashboard.html');
+    return;
+  }
+
+  var pref = null;
+  try { pref = localStorage.getItem(LS); } catch (e) {}
+  if (pref === 'app') return;
+  if (pref === 'dashboard') { location.replace('/dashboard.html'); return; }
+
+  var standalone = navigator.standalone === true ||
+    (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (standalone) return;
+
+  var touch = (navigator.maxTouchPoints || 0) > 0;
+  if (touch && window.innerWidth < 1024) return;
+
+  location.replace('/dashboard.html');
+})();
+</script>
 <meta name="theme-color" content="#042c58">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -129,6 +167,11 @@ input, select { font-family: inherit; }
   min-height: 1em;
 }
 .start-status.err { color: var(--rot); }
+.start-switch {
+  text-align: center; font-size: 13px; font-weight: 600;
+  color: var(--blaugrau); text-decoration: none;
+}
+.start-switch:active { opacity: 0.6; }
 
 /* ══ SCREEN 2: CHECKLIST ══ */
 #screen-check { background: var(--bg); }
@@ -418,6 +461,7 @@ input, select { font-family: inherit; }
     </div>
     <button class="btn-start" id="start-btn" disabled>Wartung starten →</button>
     <div class="start-status" id="start-status"></div>
+    <a class="start-switch" href="/dashboard.html">Zur Wartungsübersicht →</a>
   </div>
 </section>
 

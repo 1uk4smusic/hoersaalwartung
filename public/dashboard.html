@@ -3,6 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* Gegenstück zur Ansicht-Weiche in index.html: merkt ?view= und schickt bei
+   ?view=app zur App. Das Dashboard selbst leitet nicht automatisch um. */
+(function () {
+  var LS = 'hw:preferredView';
+  var params = new URLSearchParams(location.search);
+  var view = params.get('view');
+  if (view !== 'app' && view !== 'dashboard') return;
+  try { localStorage.setItem(LS, view); } catch (e) {}
+  params.delete('view');
+  history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : ''));
+  if (view === 'app') location.replace('/index.html');
+})();
+</script>
 <meta name="theme-color" content="#042c58">
 <title>Hörsaalwartung – Übersicht</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -332,7 +346,8 @@ td { padding: 14px 16px; vertical-align: middle; }
   <div class="nav-logo">TU KL</div>
   <div class="nav-title">Hörsaalwartung – Übersicht</div>
   <div class="nav-sync" id="nav-sync"></div>
-  <a href="/index.html" class="nav-link">+ Neue Wartung</a>
+  <a href="/index.html?view=app" class="nav-link" title="Diese Ansicht auf dem Gerät merken">📱 App-Ansicht</a>
+  <a href="/index.html?once=1" class="nav-link">+ Neue Wartung</a>
 </nav>
 
 <main>
@@ -368,7 +383,7 @@ td { padding: 14px 16px; vertical-align: middle; }
     <div id="empty-state" style="display:none" class="empty-state">
       <div class="icon">📋</div>
       <p>Noch keine Wartungen gespeichert.<br>Starte eine Prüfung in der App.</p>
-      <a href="/index.html">Wartung starten</a>
+      <a href="/index.html?once=1">Wartung starten</a>
     </div>
   </div>
 </main>
