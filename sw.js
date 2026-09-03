@@ -4,7 +4,7 @@
  * All paths below are derived from the SW location — no hard-coded prefix.
  */
 
-const CACHE = 'hoersaal-v6';
+const CACHE = 'hoersaal-v7';
 const BASE = new URL('./', self.location).pathname; // e.g. "/wartung/"
 const API_PREFIX = BASE + 'api/';
 const SHELL = [
@@ -14,6 +14,7 @@ const SHELL = [
   BASE + 'app-db.js',
   BASE + 'manifest.json',
   BASE + 'icons/icon-192.png',
+  BASE + 'icons/icon-mark.png',
 ];
 
 self.addEventListener('install', (e) => {
