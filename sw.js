@@ -4,7 +4,7 @@
  * All paths below are derived from the SW location — no hard-coded prefix.
  */
 
-const CACHE = 'hoersaal-v1';
+const CACHE = 'hoersaal-v2';
 const BASE = new URL('./', self.location).pathname; // e.g. "/wartung/"
 const API_PREFIX = BASE + 'api/';
 const SHELL = [
@@ -50,21 +50,21 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Same-origin assets under our scope: cache-first, then network, then shell.
+  // Same-origin assets under our scope: network-first (so `git pull`-Updates
+  // sofort ankommen), Cache nur als Offline-Fallback.
   if (url.origin === location.origin && url.pathname.startsWith(BASE)) {
     e.respondWith(
-      caches.match(req).then((hit) =>
-        hit ||
-        fetch(req)
-          .then((res) => {
-            if (res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE).then((c) => c.put(req, copy));
-            }
-            return res;
-          })
-          .catch(() => caches.match(BASE + 'index.html'))
-      )
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then((hit) => hit || caches.match(BASE + 'index.html'))
+        )
     );
   }
 });
