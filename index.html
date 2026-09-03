@@ -47,6 +47,8 @@
 <meta name="apple-mobile-web-app-title" content="Wartung">
 <title>Hörsaalwartung</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -104,11 +106,15 @@ input, select { font-family: inherit; }
   padding: 40px 24px 24px;
   gap: 10px;
 }
+.start-mark {
+  width: 60px; height: 60px;
+  margin-bottom: 6px;
+}
 .start-eyebrow {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px; font-weight: 600;
-  letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--hellblau); opacity: 0.75;
+  font-size: 14px; font-weight: 600;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--hellblau); opacity: 0.9;
 }
 .start-title {
   font-size: 42px; font-weight: 700;
@@ -445,6 +451,7 @@ input, select { font-family: inherit; }
 <!-- ══ SCREEN 1: START ══ -->
 <section class="screen active" id="screen-start">
   <div class="start-hero">
+    <img class="start-mark" src="icon.svg" alt="" width="60" height="60">
     <span class="start-eyebrow">RPTU</span>
     <h1 class="start-title">Hörsaal<br><em>Wartung</em></h1>
     <p class="start-sub">Raum auswählen und Prüfung starten.</p>
