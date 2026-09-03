@@ -98,6 +98,24 @@ Desktop, „Desktop-Seite anfordern" auf Android ebenso).
 - Historische Protokolle bleiben stabil, weil jede Wartung ihre eigene Kopie der
   Checkliste speichert.
 
+## Fotos (Lean-Variante)
+
+Zu einem Fehlerpunkt kann **ein** Foto erfasst werden. Es wird clientseitig auf
+~1000 px / JPEG q0.6 (~80–150 KB) verkleinert und als base64 **direkt im
+Wartungs-JSON** mitgespeichert und -synchronisiert – kein eigener Upload-Pfad.
+
+Dadurch wird der PUT-Body größer. PHP begrenzt ihn per `post_max_size`
+(Debian-Default 8 MB). Ein voller Durchlauf mit mehreren Fehler-Fotos liegt
+typisch bei 1–3 MB, also unkritisch. Falls das Speichern von foto-lastigen
+Durchläufen mit HTTP 413/500 fehlschlägt: `post_max_size` (und ggf.
+`upload_max_filesize`) in der PHP-Konfiguration erhöhen und Apache neu laden.
+
+Upgrade-Pfad (in `app-db.js` dokumentiert): separater IndexedDB-Store für die
+Blobs, eigener Endpunkt `PUT /api/wartungen/:id/photos/:pid` mit Ablage unter
+`data/photos/`, Lazy-Load im Dashboard, Mehrfach-Fotos. Das `photos`-Array je
+Item und die pro-Foto-`id` sind bereits so angelegt, dass eine Migration
+`photos[].dataUrl` → `photos[].src` rückwärtskompatibel ist.
+
 ## Backup
 
 `data/wartung.db` ist eine einzelne Datei. Für ein konsistentes Backup trotz

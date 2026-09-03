@@ -310,6 +310,17 @@ td { padding: 14px 16px; vertical-align: middle; }
 .modal-item-text { flex: 1; color: var(--text); }
 .modal-item-fehler { font-size: 11px; color: var(--rot); font-style: italic; margin-top: 2px; }
 .modal-item-num { font-family: 'Red Hat Mono', ui-monospace, monospace; font-size: 10px; color: var(--muted); flex-shrink: 0; }
+.modal-photos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.modal-photo {
+  width: 100px; height: 100px; object-fit: cover;
+  border-radius: 8px; border: 1px solid var(--border); cursor: pointer;
+}
+.lightbox {
+  position: fixed; inset: 0; z-index: 700;
+  background: rgba(4,44,88,0.94);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
 .modal-delete {
   margin-top: 22px; width: 100%;
   padding: 12px; border-radius: 10px;
@@ -425,6 +436,7 @@ td { padding: 14px 16px; vertical-align: middle; }
 </div>
 
 <div class="update-banner" id="update-banner" hidden>Neue Version verfügbar – tippen zum Aktualisieren</div>
+<div class="lightbox" id="lightbox" hidden><img id="lightbox-img" alt=""></div>
 
 <script src="app-db.js"></script>
 <script>
@@ -462,6 +474,7 @@ async function init() {
   document.getElementById('modal-overlay').addEventListener('click', e => {
     if (e.target === e.currentTarget) closeModal();
   });
+  document.getElementById('lightbox').addEventListener('click', closeLightbox);
 
   window.addEventListener('wartung-sync', () => { refresh(); updateSyncLabel(); });
   window.addEventListener('online', updateSyncLabel);
@@ -594,11 +607,16 @@ function openModal(id) {
       gIdx++;
       const cls = item.status === 'ok' ? 'ok' : 'err';
       const icon = item.status === 'ok' ? '✅' : '⚠️';
+      const photos = (Array.isArray(item.photos) && item.photos.length)
+        ? `<div class="modal-photos">${item.photos.map(p =>
+            `<img class="modal-photo" src="${p.dataUrl}" onclick="openLightbox(this.src)">`).join('')}</div>`
+        : '';
       html += `<div class="modal-item ${cls}">
         <div class="modal-item-icon">${icon}</div>
         <div class="modal-item-text">
           ${item.text}
           ${item.fehler ? `<div class="modal-item-fehler">${item.fehler}</div>` : ''}
+          ${photos}
         </div>
         <div class="modal-item-num">#${gIdx}</div>
       </div>`;
@@ -613,6 +631,15 @@ function openModal(id) {
 
 function closeModal() {
   document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').hidden = false;
+}
+function closeLightbox() {
+  document.getElementById('lightbox').hidden = true;
+  document.getElementById('lightbox-img').src = '';
 }
 
 init();

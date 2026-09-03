@@ -291,6 +291,41 @@ input, select { font-family: inherit; }
 .fehler-save:active { opacity: 0.84; }
 .err-note { padding: 0 14px 12px 48px; font-size: 12px; color: var(--rot); font-style: italic; line-height: 1.4; }
 
+/* Fehler-Foto */
+.photo-add-btn {
+  background: #fff4f6; border: 1.5px dashed var(--rot);
+  border-radius: 12px; padding: 11px; width: 100%;
+  font-family: inherit; font-size: 13px; font-weight: 600; color: var(--rot);
+}
+.photo-add-btn:disabled { opacity: 0.6; }
+.photo-thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+.photo-thumb {
+  position: relative; width: 88px; height: 88px;
+  border-radius: 10px; overflow: hidden; border: 1.5px solid var(--rot);
+}
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-thumb-x {
+  position: absolute; top: 3px; right: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(4,44,88,0.82); color: #fff; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.err-photos { padding: 0 14px 12px 48px; display: flex; gap: 8px; flex-wrap: wrap; }
+.err-photo {
+  width: 72px; height: 72px; object-fit: cover;
+  border-radius: 8px; border: 1px solid var(--border); cursor: pointer;
+}
+.sum-photos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.sum-photo { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; cursor: pointer; }
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(4,44,88,0.94);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+
 /* Floating footer */
 .check-footer {
   position: fixed; bottom: 0; left: 0; right: 0;
@@ -558,6 +593,7 @@ input, select { font-family: inherit; }
 <div class="toast" id="toast"></div>
 <div class="sync-badge" id="sync-badge" hidden></div>
 <div class="update-banner" id="update-banner" hidden>Neue Version verfügbar – tippen zum Aktualisieren</div>
+<div class="lightbox" id="lightbox" hidden><img id="lightbox-img" alt=""></div>
 
 <script src="app-db.js"></script>
 <script>
@@ -605,6 +641,7 @@ let CONFIG   = null;
   document.getElementById('done-new-btn').addEventListener('click', resetToStart);
 
   window.addEventListener('wartung-sync', refreshDoneSyncState);
+  document.getElementById('lightbox').addEventListener('click', closeLightbox);
 
   await initConfig();
 })();
@@ -649,6 +686,43 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* ─── Foto-Helfer (Lean-Variante, siehe Kommentar in app-db.js) ─── */
+function photoId() {
+  return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// Bild clientseitig verkleinern -> base64-JPEG (klein halten, landet im JSON)
+function resizeImage(file, maxEdge, quality) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      const s = Math.min(1, maxEdge / Math.max(w, h));
+      w = Math.max(1, Math.round(w * s));
+      h = Math.max(1, Math.round(h * s));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      try { resolve(c.toDataURL('image/jpeg', quality)); }
+      catch (e) { reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+    img.src = url;
+  });
+}
+
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').hidden = false;
+}
+function closeLightbox() {
+  document.getElementById('lightbox').hidden = true;
+  document.getElementById('lightbox-img').src = '';
 }
 
 function validateForm() {
@@ -733,6 +807,19 @@ function buildCard(item, num, fpId) {
     card.appendChild(note);
   }
 
+  if (item.status === 'fehler' && Array.isArray(item.photos) && item.photos.length) {
+    const pw = document.createElement('div');
+    pw.className = 'err-photos';
+    item.photos.forEach(p => {
+      const im = document.createElement('img');
+      im.className = 'err-photo';
+      im.src = p.dataUrl;
+      im.addEventListener('click', () => openLightbox(p.dataUrl));
+      pw.appendChild(im);
+    });
+    card.appendChild(pw);
+  }
+
   // Show action buttons only for the active pending item
   if (item.status === null && item.id === fpId) {
     const actions = document.createElement('div');
@@ -775,14 +862,73 @@ function openFehler(item, card) {
   inp.placeholder = 'Fehler beschreiben (optional)…';
   inp.value = item.fehler || '';
 
+  // ── Foto (Lean: max. 1) ──
+  let pending = Array.isArray(item.photos) ? item.photos.slice() : [];
+
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/*';
+  fileInput.hidden = true;
+
+  const addBtn = document.createElement('button');
+  addBtn.type = 'button';
+  addBtn.className = 'photo-add-btn';
+  addBtn.textContent = '📷 Foto hinzufügen';
+  addBtn.addEventListener('click', () => fileInput.click());
+
+  const thumbs = document.createElement('div');
+  thumbs.className = 'photo-thumbs';
+
+  function renderThumbs() {
+    thumbs.innerHTML = '';
+    pending.forEach((p, i) => {
+      const box = document.createElement('div');
+      box.className = 'photo-thumb';
+      const im = document.createElement('img');
+      im.src = p.dataUrl;
+      im.addEventListener('click', () => openLightbox(p.dataUrl));
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'photo-thumb-x';
+      x.textContent = '✕';
+      x.addEventListener('click', () => { pending.splice(i, 1); renderThumbs(); });
+      box.appendChild(im);
+      box.appendChild(x);
+      thumbs.appendChild(box);
+    });
+    addBtn.style.display = pending.length >= 1 ? 'none' : '';
+  }
+
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files && fileInput.files[0];
+    fileInput.value = '';
+    if (!f) return;
+    addBtn.disabled = true;
+    addBtn.textContent = '📷 wird verarbeitet …';
+    resizeImage(f, 1000, 0.6)
+      .then(dataUrl => {
+        pending = [{ id: photoId(), dataUrl, ts: new Date().toISOString() }];
+        renderThumbs();
+      })
+      .catch(() => toast('Foto konnte nicht geladen werden'))
+      .then(() => { addBtn.disabled = false; addBtn.textContent = '📷 Foto hinzufügen'; });
+  });
+
   const saveBtn = document.createElement('button');
   saveBtn.className = 'fehler-save';
   saveBtn.textContent = '⚠ Als Fehler speichern';
-  saveBtn.addEventListener('click', () => mark(item, 'fehler', inp.value.trim()));
+  saveBtn.addEventListener('click', () => {
+    item.photos = pending;
+    mark(item, 'fehler', inp.value.trim());
+  });
 
   wrap.appendChild(inp);
+  wrap.appendChild(addBtn);
+  wrap.appendChild(thumbs);
+  wrap.appendChild(fileInput);
   wrap.appendChild(saveBtn);
   card.appendChild(wrap);
+  renderThumbs();
   setTimeout(() => inp.focus(), 60);
 }
 
@@ -795,6 +941,7 @@ function stepBack() {
   if (!last) { show('start'); return; }
   last.status = null;
   last.fehler = '';
+  last.photos = [];
   toast('Schritt zurückgesetzt');
   renderList();
 }
@@ -854,11 +1001,16 @@ function showSummary() {
 function makeSumItem(item, num) {
   const el = document.createElement('div');
   el.className = 'sum-item' + (item.status === 'fehler' ? ' err' : '');
+  const photos = (Array.isArray(item.photos) && item.photos.length)
+    ? `<div class="sum-photos">${item.photos.map(p =>
+        `<img class="sum-photo" src="${p.dataUrl}" onclick="openLightbox(this.src)">`).join('')}</div>`
+    : '';
   el.innerHTML = `
     <div class="sum-icon">${item.status === 'ok' ? '✅' : '⚠️'}</div>
     <div class="sum-body">
       <div class="sum-txt">${item.text}</div>
       ${item.fehler ? `<div class="sum-err-note">${item.fehler}</div>` : ''}
+      ${photos}
     </div>
     <div class="sum-n">#${num}</div>
   `;

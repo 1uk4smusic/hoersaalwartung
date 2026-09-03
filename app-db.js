@@ -111,7 +111,14 @@
           key: sec.key,
           label: sec.label,
           items: sec.items.map(function (text, i) {
-            return { id: sec.key + '_' + i, text: text, status: null, fehler: '' };
+            // photos: Lean-Variante v1.1 – Array von { id, dataUrl, ts }, das Bild
+            // steckt als base64-JPEG direkt im Wartungs-JSON (kein eigener
+            // Upload). UPGRADE-PFAD: auf einen separaten IndexedDB-Store +
+            // PUT /api/wartungen/:id/photos/:pid (Datei unter data/photos/) +
+            // Lazy-Load im Dashboard umziehen; eine Migration wandelt
+            // photos[].dataUrl -> photos[].src. Das Array + die pro-Foto-id
+            // machen diesen Umzug rückwärtskompatibel.
+            return { id: sec.key + '_' + i, text: text, status: null, fehler: '', photos: [] };
           }),
         };
       }),
@@ -156,7 +163,7 @@
       _syncing = false;
       if (typeof window !== 'undefined') window.dispatchEvent(new Event('wartung-sync'));
     };
-    var wd = setTimeout(finish, 30000); // Watchdog: Sperre nie länger als 30 s halten
+    var wd = setTimeout(finish, 45000); // Watchdog: Sperre nie zu lange halten
     return pushPending()
       .then(pullChanges)
       .catch(function (e) { if (typeof console !== 'undefined') console.warn('sync failed:', e); })
@@ -173,7 +180,7 @@
             headers: { 'Content-Type': 'application/json' },
             credentials: 'same-origin',
             body: JSON.stringify(w),
-          })
+          }, 25000) // großzügiger: der Body kann Fotos (base64) enthalten
             .then(function (r) {
               if (!r.ok) throw new Error('push HTTP ' + r.status);
               return r.json();
