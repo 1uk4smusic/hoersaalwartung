@@ -50,7 +50,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400..700&family=Red+Hat+Text:wght@400..700&display=swap" rel="stylesheet">
 <style>
 :root {
   --dunkelblau: #042c58;
@@ -84,7 +84,7 @@ html, body {
   -webkit-overflow-scrolling: touch;
 }
 body {
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: 'Red Hat Text', system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
   padding-top: var(--safe-top);
@@ -111,7 +111,7 @@ input, select { font-family: inherit; }
   margin-bottom: 6px;
 }
 .start-eyebrow {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
   font-size: 14px; font-weight: 600;
   letter-spacing: 0.2em; text-transform: uppercase;
   color: var(--hellblau); opacity: 0.9;
@@ -138,7 +138,7 @@ input, select { font-family: inherit; }
 
 .field { display: flex; flex-direction: column; gap: 7px; }
 .field-label {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
   font-size: 10px; font-weight: 600;
   letter-spacing: 0.13em; text-transform: uppercase;
   color: var(--blaugrau);
@@ -198,7 +198,7 @@ input, select { font-family: inherit; }
 }
 .hdr-room { font-size: 20px; font-weight: 700; color: #fff; flex: 1; }
 .hdr-counter {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
   font-size: 13px; font-weight: 600;
   color: var(--hellblau);
   background: rgba(106,178,231,0.14);
@@ -224,12 +224,12 @@ input, select { font-family: inherit; }
 .sec-label:first-child { margin-top: 8px; }
 .sec-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--hellblau); flex-shrink: 0; }
 .sec-txt {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
   font-size: 9px; font-weight: 600;
   letter-spacing: 0.18em; text-transform: uppercase;
   color: var(--blaugrau);
 }
-.sec-frac { margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--muted); }
+.sec-frac { margin-left: auto; font-family: 'Red Hat Mono', ui-monospace, monospace; font-size: 9px; color: var(--muted); }
 
 /* Item card */
 .item-card {
@@ -251,7 +251,7 @@ input, select { font-family: inherit; }
   padding: 15px 14px; min-height: 56px;
 }
 .item-idx {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
   font-size: 11px; color: var(--muted);
   min-width: 22px; text-align: right; flex-shrink: 0;
 }
@@ -310,7 +310,7 @@ input, select { font-family: inherit; }
 .foot-back:active { background: var(--border); }
 .foot-info { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
 .foot-info-name {
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+  font-family: 'Red Hat Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600;
   color: var(--dunkelblau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .foot-info-prog { font-size: 11px; color: var(--muted); }
@@ -332,7 +332,7 @@ input, select { font-family: inherit; }
   position: sticky; top: 0; z-index: 50;
 }
 .sum-eyebrow {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
   font-size: 9px; font-weight: 600;
   letter-spacing: 0.2em; text-transform: uppercase;
   color: var(--hellblau); margin-bottom: 4px;
@@ -350,13 +350,13 @@ input, select { font-family: inherit; }
 }
 .chip-ok  { background: #edfdf7; border: 1.5px solid #b2f0d4; }
 .chip-err { background: #fff4f6; border: 1.5px solid #fac8d4; }
-.chip-num { font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 600; line-height: 1; margin-bottom: 4px; }
+.chip-num { font-family: 'Red Hat Mono', ui-monospace, monospace; font-size: 32px; font-weight: 600; line-height: 1; margin-bottom: 4px; }
 .chip-ok  .chip-num { color: var(--hellgruen); }
 .chip-err .chip-num { color: var(--rot); }
 .chip-lbl { font-size: 12px; color: var(--muted); }
 
 .sum-sec {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
   font-size: 9px; font-weight: 600;
   letter-spacing: 0.18em; text-transform: uppercase;
   color: var(--blaugrau); margin: 18px 0 8px;
@@ -371,7 +371,7 @@ input, select { font-family: inherit; }
 .sum-body { flex: 1; }
 .sum-txt { font-size: 13px; color: var(--text); line-height: 1.4; }
 .sum-err-note { font-size: 11px; color: var(--rot); font-style: italic; margin-top: 3px; }
-.sum-n { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); flex-shrink: 0; }
+.sum-n { font-family: 'Red Hat Mono', ui-monospace, monospace; font-size: 10px; color: var(--muted); flex-shrink: 0; }
 
 .sum-footer {
   position: fixed; bottom: 0; left: 0; right: 0;
@@ -411,7 +411,7 @@ input, select { font-family: inherit; }
 }
 .done-title { font-size: 28px; font-weight: 700; color: #fff; text-align: center; }
 .done-pill {
-  font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+  font-family: 'Red Hat Mono', ui-monospace, monospace; font-size: 13px;
   background: rgba(106,178,231,0.13); color: var(--hellblau);
   padding: 8px 20px; border-radius: 100px;
   border: 1px solid rgba(106,178,231,0.28);
@@ -421,7 +421,7 @@ input, select { font-family: inherit; }
   text-align: center; line-height: 1.6; max-width: 250px;
 }
 .done-sync {
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  font-family: 'Red Hat Mono', ui-monospace, monospace; font-size: 11px;
   color: rgba(255,255,255,0.5); text-align: center;
 }
 .done-actions { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
@@ -444,6 +444,33 @@ input, select { font-family: inherit; }
   z-index: 200; white-space: nowrap; pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Sync-Status-Chip (oben rechts) */
+.sync-badge {
+  position: fixed;
+  top: calc(var(--safe-top) + 8px); right: 10px;
+  z-index: 150;
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.03em;
+  padding: 5px 10px; border-radius: 100px;
+  background: rgba(4,44,88,0.9); color: #fff;
+  pointer-events: none;
+}
+.sync-badge.offline { background: var(--orange); color: var(--dunkelblau); }
+.sync-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* „Neue Version"-Banner */
+.update-banner {
+  position: fixed; left: 12px; right: 12px;
+  bottom: calc(12px + var(--safe-bottom));
+  z-index: 300;
+  background: var(--dunkelblau); color: #fff;
+  padding: 13px 16px; border-radius: 14px;
+  font-size: 13px; font-weight: 600; text-align: center;
+  box-shadow: 0 8px 24px rgba(4,44,88,0.35);
+  cursor: pointer;
+}
 </style>
 </head>
 <body>
@@ -527,6 +554,8 @@ input, select { font-family: inherit; }
 </section>
 
 <div class="toast" id="toast"></div>
+<div class="sync-badge" id="sync-badge" hidden></div>
+<div class="update-banner" id="update-banner" hidden>Neue Version verfügbar – tippen zum Aktualisieren</div>
 
 <script src="app-db.js"></script>
 <script>
@@ -538,8 +567,19 @@ let CONFIG   = null;
 /* ─── Boot ─── */
 (async function boot() {
   if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW registration failed:', err));
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;               // erste Installation -> kein Hinweis
+      const b = document.getElementById('update-banner');
+      if (b) { b.hidden = false; b.onclick = () => location.reload(); }
+    });
   }
+
+  window.addEventListener('wartung-sync', updateSyncBadge);
+  window.addEventListener('online', updateSyncBadge);
+  window.addEventListener('offline', updateSyncBadge);
+  updateSyncBadge();
 
   document.getElementById('raum-select').addEventListener('change', validateForm);
   document.getElementById('person-input').addEventListener('input', validateForm);
@@ -587,6 +627,7 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + id).classList.add('active');
   window.scrollTo(0, 0);
+  updateSyncBadge();
 }
 
 function toast(msg) {
@@ -841,6 +882,29 @@ function refreshDoneSyncState() {
       el.textContent = 'Offline gespeichert – synct automatisch, sobald online.';
     } else {
       el.textContent = 'Wird synchronisiert …';
+    }
+  });
+}
+
+function updateSyncBadge() {
+  const el = document.getElementById('sync-badge');
+  if (!el) return;
+  // Auf der Checkliste/Zusammenfassung nicht einblenden (würde den Zähler oben überlagern)
+  const busy = document.getElementById('screen-check').classList.contains('active') ||
+               document.getElementById('screen-summary').classList.contains('active');
+  if (busy) { el.hidden = true; return; }
+  getAllWartungen().then(list => {
+    const pending = list.filter(w => w.syncState === 'pending').length;
+    if (!navigator.onLine) {
+      el.className = 'sync-badge offline';
+      el.innerHTML = '<span class="dot"></span>Offline' + (pending ? ' · ' + pending : '');
+      el.hidden = false;
+    } else if (pending) {
+      el.className = 'sync-badge';
+      el.innerHTML = '<span class="dot"></span>Synct … ' + pending;
+      el.hidden = false;
+    } else {
+      el.hidden = true;
     }
   });
 }

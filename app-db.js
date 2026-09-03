@@ -115,6 +115,19 @@
 
   function getAllWartungen() { return idbGetAll(S_WARTUNGEN); }
 
+  // Soft-Delete: als Tombstone (deleted:true) markieren und synchronisieren,
+  // damit die Löschung auch auf anderen Geräten ankommt. Der Push läuft über
+  // den normalen PUT-Upsert (Pflichtfelder raum/person/sections bleiben drin).
+  function deleteWartung(id) {
+    return idbGet(S_WARTUNGEN, id).then(function (w) {
+      if (!w) return;
+      w.deleted = true;
+      w.updatedAt = new Date().toISOString();
+      w.syncState = 'pending';
+      return idbPut(S_WARTUNGEN, w).then(function () { requestSync(); });
+    });
+  }
+
   /* ─── Sync engine ───────────────────────────────────────────────────── */
   var _syncing = false;
 
@@ -216,5 +229,6 @@
   self.createWartung = createWartung;
   self.saveWartung = saveWartung;
   self.getAllWartungen = getAllWartungen;
+  self.deleteWartung = deleteWartung;
   self.syncNow = syncNow;
 })();
