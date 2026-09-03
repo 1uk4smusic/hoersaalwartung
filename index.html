@@ -457,7 +457,9 @@ input, select { font-family: inherit; }
   background: rgba(4,44,88,0.9); color: #fff;
   pointer-events: none;
 }
-.sync-badge.offline { background: var(--orange); color: var(--dunkelblau); }
+.sync-badge.online  { background: var(--hellgruen); color: var(--dunkelblau); }
+.sync-badge.syncing { background: var(--hellblau);  color: var(--dunkelblau); }
+.sync-badge.offline { background: var(--orange);    color: var(--dunkelblau); }
 .sync-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
 /* „Neue Version"-Banner */
@@ -577,8 +579,20 @@ let CONFIG   = null;
   }
 
   window.addEventListener('wartung-sync', updateSyncBadge);
-  window.addEventListener('online', updateSyncBadge);
   window.addEventListener('offline', updateSyncBadge);
+  window.addEventListener('online', () => {
+    updateSyncBadge();
+    // Konfig / Offline-Hinweis auf dem Start-Screen auffrischen, sobald wieder online
+    const onStart  = document.getElementById('screen-start').classList.contains('active');
+    const noConfig = !CONFIG || document.getElementById('start-status').classList.contains('err');
+    if (onStart && noConfig) {
+      initConfig();
+    } else {
+      const s = document.getElementById('start-status');
+      if (s && s.textContent.indexOf('Offline') === 0) { s.className = 'start-status'; s.textContent = ''; }
+    }
+  });
+  setInterval(updateSyncBadge, 8000);
   updateSyncBadge();
 
   document.getElementById('raum-select').addEventListener('change', validateForm);
@@ -895,16 +909,16 @@ function updateSyncBadge() {
   if (busy) { el.hidden = true; return; }
   getAllWartungen().then(list => {
     const pending = list.filter(w => w.syncState === 'pending').length;
+    el.hidden = false;
     if (!navigator.onLine) {
       el.className = 'sync-badge offline';
       el.innerHTML = '<span class="dot"></span>Offline' + (pending ? ' · ' + pending : '');
-      el.hidden = false;
     } else if (pending) {
-      el.className = 'sync-badge';
+      el.className = 'sync-badge syncing';
       el.innerHTML = '<span class="dot"></span>Synct … ' + pending;
-      el.hidden = false;
     } else {
-      el.hidden = true;
+      el.className = 'sync-badge online';
+      el.innerHTML = '<span class="dot"></span>Online';
     }
   });
 }

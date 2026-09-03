@@ -59,10 +59,24 @@
   function metaGet(k) { return idbGet(S_META, k).then(function (row) { return row ? row.v : null; }); }
   function metaSet(k, v) { return idbPut(S_META, { k: k, v: v }); }
 
+  // fetch with a hard timeout, sonst kann ein hängender Request die Sync-Sperre
+  // (_syncing) dauerhaft blockieren (typisch beim Wechsel offline -> online).
+  function fetchT(url, opts, ms) {
+    opts = opts || {};
+    if (typeof AbortController === 'undefined') return fetch(url, opts);
+    var ac = new AbortController();
+    var t = setTimeout(function () { ac.abort(); }, ms || 12000);
+    opts.signal = ac.signal;
+    return fetch(url, opts).then(
+      function (r) { clearTimeout(t); return r; },
+      function (e) { clearTimeout(t); throw e; }
+    );
+  }
+
   /* ─── Config ────────────────────────────────────────────────────────── */
   // Fetch from the server; fall back to the last cached copy when offline.
   function loadConfig() {
-    return fetch('api/config', { credentials: 'same-origin' })
+    return fetchT('api/config', { credentials: 'same-origin' })
       .then(function (r) {
         if (!r.ok) throw new Error('config HTTP ' + r.status);
         return r.json();
@@ -135,13 +149,18 @@
     if (_syncing) return Promise.resolve();
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve();
     _syncing = true;
+    var finished = false;
+    var finish = function () {
+      if (finished) return;
+      finished = true;
+      _syncing = false;
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('wartung-sync'));
+    };
+    var wd = setTimeout(finish, 30000); // Watchdog: Sperre nie länger als 30 s halten
     return pushPending()
       .then(pullChanges)
       .catch(function (e) { if (typeof console !== 'undefined') console.warn('sync failed:', e); })
-      .then(function () {
-        _syncing = false;
-        if (typeof window !== 'undefined') window.dispatchEvent(new Event('wartung-sync'));
-      });
+      .then(function () { clearTimeout(wd); finish(); });
   }
 
   function pushPending() {
@@ -149,7 +168,7 @@
       var pending = all.filter(function (w) { return w.syncState === 'pending'; });
       return pending.reduce(function (chain, w) {
         return chain.then(function () {
-          return fetch('api/wartungen/' + encodeURIComponent(w.id), {
+          return fetchT('api/wartungen/' + encodeURIComponent(w.id), {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'same-origin',
@@ -172,7 +191,7 @@
   function pullChanges() {
     return metaGet('lastSync').then(function (since) {
       var url = 'api/wartungen' + (since ? '?since=' + encodeURIComponent(since) : '');
-      return fetch(url, { credentials: 'same-origin' })
+      return fetchT(url, { credentials: 'same-origin' })
         .then(function (r) {
           if (!r.ok) throw new Error('pull HTTP ' + r.status);
           return r.json();
@@ -210,11 +229,18 @@
 
   /* ─── Triggers ──────────────────────────────────────────────────────── */
   if (typeof window !== 'undefined') {
-    window.addEventListener('online', function () { syncNow(); });
+    // Nach dem Online-Wechsel ist der erste Versuch oft zu früh (DNS/Route noch
+    // nicht bereit) -> ein kurzer Nachschlag über die nächsten ~15 s.
+    window.addEventListener('online', function () {
+      syncNow();
+      setTimeout(syncNow, 3000);
+      setTimeout(syncNow, 8000);
+      setTimeout(syncNow, 15000);
+    });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) syncNow();
     });
-    setInterval(function () { syncNow(); }, 30000);
+    setInterval(function () { syncNow(); }, 15000);
 
     if (navigator.serviceWorker) {
       navigator.serviceWorker.addEventListener('message', function (e) {
